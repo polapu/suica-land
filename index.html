@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>スイカ水かけクリッカー（2人協力マルチプレイ版）</title>
+  <title>スイカ水かけクリッカー（2人協力・農園＆市場＆季節転生版）</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
@@ -15,15 +15,8 @@
     }
 
     /* === 上部：3カラムメインエリア === */
-    #top-area {
-      flex: 1; display: flex; min-height: 0;
-      border-bottom: 3px solid #334155;
-    }
-
-    .side-panel {
-      width: 300px; background: #ffffff; display: flex; flex-direction: column;
-      overflow: hidden;
-    }
+    #top-area { flex: 1; display: flex; min-height: 0; border-bottom: 3px solid #334155; }
+    .side-panel { width: 300px; background: #ffffff; display: flex; flex-direction: column; overflow: hidden; }
     #left-panel { border-right: 3px solid #334155; }
     #right-panel { border-left: 3px solid #334155; }
 
@@ -32,7 +25,6 @@
       background: #f8fafc; border-bottom: 2px solid #cbd5e1;
       display: flex; justify-content: space-between; align-items: center; gap: 6px;
     }
-
     .side-tabs { display: flex; background: #f1f5f9; border-bottom: 2px solid #cbd5e1; }
     .side-tab-btn {
       flex: 1; padding: 8px 4px; border: none; background: transparent;
@@ -56,7 +48,6 @@
     .qty-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
 
     .panel-list { flex: 1; overflow-y: auto; padding: 8px; }
-
     .shop-item {
       display: flex; justify-content: space-between; align-items: center; gap: 6px;
       padding: 7px 8px; margin-bottom: 7px; border-radius: 8px;
@@ -84,7 +75,7 @@
     }
     #hud-overlay {
       position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-      width: 94%; max-width: 500px; background: rgba(255, 255, 255, 0.95);
+      width: 94%; max-width: 510px; background: rgba(255, 255, 255, 0.95);
       border: 2px solid #1e293b; border-radius: 10px; padding: 8px 12px;
       box-shadow: 0 4px 10px rgba(0,0,0,0.18); z-index: 10; pointer-events: none;
     }
@@ -96,31 +87,30 @@
     .sub-stats { font-size: 11px; color: #475569; font-weight: bold; white-space: nowrap; flex-shrink: 0; }
     .heat-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: 11px; font-weight: bold; }
     #heat-wrap { flex: 1; height: 12px; background: #e2e8f0; border-radius: 6px; overflow: hidden; border: 1px solid #94a3b8; }
-    #heat-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #facc15, #ef4444); transition: width 0.08s; }
+    #heat-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #38bdf8, #facc15, #ef4444); transition: width 0.12s linear; }
     #buff-bar { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-    .buff-pill { padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: bold; color: #fff; }
+    .buff-pill { padding: 2px 7px; border-radius: 99px; font-size: 10.5px; font-weight: bold; color: #fff; }
     .buff-good { background: #16a34a; }
     .buff-bad { background: #dc2626; }
+    .buff-season { background: #0f172a; }
 
     canvas#game { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
 
     /* === 下部：タブ切り替えエリア === */
-    #bottom-area {
-      height: 230px; background: #ffffff; display: flex; flex-direction: column;
-    }
-    #tab-bar {
-      display: flex; background: #f1f5f9; border-bottom: 2px solid #334155; overflow-x: auto;
-    }
+    #bottom-area { height: 245px; background: #ffffff; display: flex; flex-direction: column; }
+    #tab-bar { display: flex; background: #f1f5f9; border-bottom: 2px solid #334155; overflow-x: auto; }
     .tab-btn {
-      padding: 8px 13px; border: none; border-right: 2px solid #cbd5e1;
+      padding: 8px 12px; border: none; border-right: 2px solid #cbd5e1;
       background: transparent; font-weight: bold; font-size: 12.5px; color: #475569;
       cursor: pointer; white-space: nowrap;
     }
     .tab-btn.active { background: #ffffff; color: #0f172a; box-shadow: inset 0 -3px 0 #0284c7; }
-    .tab-btn.dragon-tab { color: #15803d; }
-    .tab-btn.dragon-tab.active { box-shadow: inset 0 -3px 0 #16a34a; }
-    .tab-btn.mini-tab { color: #7c3aed; }
-    .tab-btn.mini-tab.active { box-shadow: inset 0 -3px 0 #7c3aed; }
+    .tab-btn.farm-tab { color: #15803d; }
+    .tab-btn.farm-tab.active { box-shadow: inset 0 -3px 0 #16a34a; }
+    .tab-btn.stock-tab { color: #0369a1; }
+    .tab-btn.stock-tab.active { box-shadow: inset 0 -3px 0 #0284c7; }
+    .tab-btn.dragon-tab { color: #7c3aed; }
+    .tab-btn.dragon-tab.active { box-shadow: inset 0 -3px 0 #7c3aed; }
     .tab-btn.prestige-tab { color: #b45309; }
     .tab-btn.prestige-tab.active { box-shadow: inset 0 -3px 0 #f59e0b; }
 
@@ -129,9 +119,9 @@
     .tab-pane.active { display: block; }
 
     .flex-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
-    input[type="text"] { padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px; font-size: 13px; min-width: 190px; }
+    input[type="text"] { padding: 6px 8px; border: 1px solid #94a3b8; border-radius: 5px; font-size: 13px; min-width: 185px; }
     .btn {
-      padding: 6px 11px; border: none; border-radius: 5px; background: #16a34a;
+      padding: 6px 10px; border: none; border-radius: 5px; background: #16a34a;
       color: #fff; font-weight: bold; cursor: pointer; font-size: 12px; white-space: nowrap;
     }
     .btn:active:not(:disabled) { transform: scale(0.96); }
@@ -143,13 +133,102 @@
     .btn-purple { background: #7c3aed; }
     .btn-dark { background: #334155; }
 
-    .conn-status-dot {
-      display: inline-block; width: 9px; height: 9px; border-radius: 50%;
-      background: #94a3b8; margin-right: 4px;
-    }
+    .conn-status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; margin-right: 4px; }
     .conn-status-dot.online { background: #16a34a; box-shadow: 0 0 6px #22c55e; }
     .conn-status-dot.connecting { background: #f59e0b; }
 
+    /* === 🌱 スイカ交配農園 === */
+    .farm-layout { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+    .farm-grid {
+      display: grid; grid-template-columns: repeat(4, 54px); gap: 5px;
+      background: #78350f; padding: 7px; border-radius: 10px; border: 2px solid #451a03;
+    }
+    .farm-cell {
+      width: 54px; height: 54px; border-radius: 7px; background: #92400e;
+      border: 2px solid #b45309; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; cursor: pointer; position: relative;
+      font-size: 22px; transition: 0.12s;
+    }
+    .farm-cell.wet { background: #1e3a8a; border-color: #38bdf8; }
+    .farm-cell.mature { box-shadow: 0 0 8px #facc15; border-color: #fde047; }
+    .farm-cell-prog {
+      position: absolute; bottom: 2px; left: 4px; right: 4px; height: 4px;
+      background: rgba(0,0,0,0.4); border-radius: 2px; overflow: hidden;
+    }
+    .farm-cell-prog > div { height: 100%; background: #4ade80; }
+    .farm-side { flex: 1; min-width: 260px; }
+    .seed-palette { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+    .seed-btn {
+      padding: 5px 8px; border: 2px solid #cbd5e1; border-radius: 6px;
+      background: #f8fafc; font-size: 11px; font-weight: bold; cursor: pointer;
+    }
+    .seed-btn.selected { border-color: #16a34a; background: #dcfce7; }
+    .seed-btn.locked { opacity: 0.45; cursor: not-allowed; }
+
+    /* === 📈 スイカ先物市場 === */
+    .stock-header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 7px; }
+    .stock-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 9px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .stock-price-up { color: #16a34a; font-weight: bold; }
+    .stock-price-down { color: #dc2626; font-weight: bold; }
+
+    /* === 🐉 スイカ龍 === */
+    .dragon-layout { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+    .dragon-card {
+      width: 245px; background: #f5f3ff; border: 2px solid #c4b5fd; border-radius: 10px;
+      padding: 9px; text-align: center; flex-shrink: 0;
+    }
+    .dragon-art { width: 74px; height: 74px; margin: 0 auto 5px; cursor: pointer; transition: transform 0.12s; }
+    .dragon-art:active { transform: scale(0.92); }
+    .dragon-art img { width: 100%; height: 100%; border-radius: 14px; }
+    .dragon-auras { flex: 1; min-width: 260px; }
+    .aura-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 6px; margin-top: 6px; }
+    .aura-btn {
+      text-align: left; padding: 6px 8px; border-radius: 7px; border: 2px solid #cbd5e1;
+      background: #f8fafc; cursor: pointer; font-size: 11.5px; color: #1e293b;
+    }
+    .aura-btn.equipped { border-color: #7c3aed; background: #ede9fe; font-weight: bold; }
+    .aura-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* === ✨ 季節転生 === */
+    .prestige-box {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px;
+      padding: 9px 12px; margin-bottom: 8px;
+    }
+    .season-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 6px; margin-bottom: 10px; }
+    .season-card {
+      padding: 6px 8px; border: 2px solid #cbd5e1; border-radius: 7px; background: #fff;
+      cursor: pointer; font-size: 11px; text-align: left;
+    }
+    .season-card.selected { border-color: #d97706; background: #fef3c7; font-weight: bold; }
+    .heavenly-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 7px; }
+    .heavenly-card {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #fefce8; border: 1px solid #fde047; border-radius: 7px; padding: 6px 8px;
+    }
+    .heavenly-card.owned { background: #f0fdf4; border-color: #86efac; }
+
+    /* 統計・実績 */
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
+    .stat-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; font-size: 12px; }
+    .ach-section-title { font-weight: bold; font-size: 12.5px; margin: 4px 0 6px; color: #334155; }
+    .ach-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .ach-badge {
+      display: flex; align-items: center; gap: 6px; padding: 5px 9px; border-radius: 8px;
+      font-size: 11.5px; border: 1px solid #cbd5e1; background: #f1f5f9; color: #94a3b8;
+    }
+    .ach-badge.unlocked { background: #fef9c3; border-color: #eab308; color: #854d0e; font-weight: bold; }
+    .ach-badge.shadow-unlocked {
+      background: linear-gradient(135deg, #2e1065, #4c1d95); border-color: #c084fc; color: #f3e8ff; font-weight: bold;
+    }
+    .ach-badge img { width: 26px; height: 26px; border-radius: 6px; }
+    .ach-badge:not(.unlocked):not(.shadow-unlocked) img { filter: grayscale(1) brightness(0.6); opacity: 0.45; }
+
+    /* QRモーダル＆実績トースト */
     #qr-modal {
       display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65);
       z-index: 10000; align-items: center; justify-content: center; padding: 16px;
@@ -160,96 +239,6 @@
     }
     #qr-canvas-wrap { display: flex; justify-content: center; margin: 12px 0; }
 
-    /* === 🐉 スイカ龍タブ === */
-    .dragon-layout { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
-    .dragon-card {
-      width: 240px; background: #f0fdf4; border: 2px solid #86efac; border-radius: 10px;
-      padding: 10px; text-align: center; flex-shrink: 0;
-    }
-    .dragon-art {
-      width: 78px; height: 78px; margin: 0 auto 6px; cursor: pointer;
-      transition: transform 0.12s; display: flex; align-items: center; justify-content: center;
-    }
-    .dragon-art:active { transform: scale(0.92); }
-    .dragon-art img { width: 100%; height: 100%; border-radius: 14px; }
-    .dragon-auras { flex: 1; min-width: 260px; }
-    .aura-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 6px; margin-top: 6px; }
-    .aura-btn {
-      text-align: left; padding: 6px 8px; border-radius: 7px; border: 2px solid #cbd5e1;
-      background: #f8fafc; cursor: pointer; font-size: 11.5px; color: #1e293b;
-    }
-    .aura-btn.equipped { border-color: #16a34a; background: #dcfce7; font-weight: bold; }
-    .aura-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    /* === 🎮 ミニゲームタブ === */
-    .mini-nav { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
-    .mini-sub-btn {
-      padding: 5px 11px; border: 1px solid #cbd5e1; border-radius: 99px;
-      background: #f8fafc; font-weight: bold; font-size: 12px; cursor: pointer; color: #475569;
-    }
-    .mini-sub-btn.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
-    .mini-pane { display: none; }
-    .mini-pane.active { display: block; }
-
-    .smash-bar-wrap {
-      position: relative; width: 100%; max-width: 480px; height: 32px;
-      background: #e2e8f0; border: 2px solid #1e293b; border-radius: 8px; overflow: hidden; margin: 6px 0;
-    }
-    .smash-good-zone { position: absolute; top: 0; bottom: 0; left: 37%; width: 26%; background: #fde047; }
-    .smash-perfect-zone { position: absolute; top: 0; bottom: 0; left: 46%; width: 8%; background: #22c55e; }
-    #smash-marker {
-      position: absolute; top: 0; bottom: 0; width: 8px; left: 0%;
-      background: #dc2626; border: 1px solid #fff; transform: translateX(-50%);
-    }
-
-    #river-canvas {
-      width: 100%; max-width: 560px; height: 105px; border: 2px solid #0284c7;
-      border-radius: 8px; background: #0ea5e9; display: block; cursor: pointer; touch-action: none;
-    }
-
-    .ing-btn {
-      padding: 6px 10px; border: 2px solid #cbd5e1; border-radius: 8px;
-      background: #fff; cursor: pointer; font-weight: bold; font-size: 12px;
-    }
-    .ing-btn:active { transform: scale(0.95); }
-    .cup-slot {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 36px; height: 32px; border: 2px dashed #94a3b8; border-radius: 7px;
-      background: #f8fafc; font-size: 17px;
-    }
-
-    /* 転生・統計・実績 */
-    .prestige-box {
-      display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
-      background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px;
-      padding: 10px 12px; margin-bottom: 10px;
-    }
-    .heavenly-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 8px; }
-    .heavenly-card {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: #fefce8; border: 1px solid #fde047; border-radius: 7px; padding: 7px 9px;
-    }
-    .heavenly-card.owned { background: #f0fdf4; border-color: #86efac; }
-
-    .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 8px; }
-    .stat-card { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 9px; font-size: 12px; }
-
-    .ach-section-title { font-weight: bold; font-size: 12.5px; margin: 4px 0 6px; color: #334155; }
-    .ach-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
-    .ach-badge {
-      display: flex; align-items: center; gap: 6px;
-      padding: 5px 9px; border-radius: 8px; font-size: 11.5px; border: 1px solid #cbd5e1;
-      background: #f1f5f9; color: #94a3b8;
-    }
-    .ach-badge.unlocked { background: #fef9c3; border-color: #eab308; color: #854d0e; font-weight: bold; }
-    .ach-badge.shadow-unlocked {
-      background: linear-gradient(135deg, #2e1065, #4c1d95);
-      border-color: #c084fc; color: #f3e8ff; font-weight: bold;
-    }
-    .ach-badge img { width: 26px; height: 26px; border-radius: 6px; }
-    .ach-badge:not(.unlocked):not(.shadow-unlocked) img { filter: grayscale(1) brightness(0.6); opacity: 0.45; }
-
-    /* === 実績解除の下からスライドイン通知 === */
     #ach-toast-container {
       position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
       z-index: 9999; display: flex; flex-direction: column-reverse; gap: 10px;
@@ -263,16 +252,12 @@
       transform: translateY(140%); opacity: 0;
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
     }
-    .ach-toast.shadow-toast {
-      background: linear-gradient(135deg, #2e1065, #0f0720);
-      border-color: #c084fc; box-shadow: 0 10px 28px rgba(168,85,247,0.5);
-    }
+    .ach-toast.shadow-toast { background: linear-gradient(135deg, #2e1065, #0f0720); border-color: #c084fc; }
     .ach-toast.show { transform: translateY(0); opacity: 1; }
-    .ach-toast img { width: 52px; height: 52px; border-radius: 10px; border: 2px solid #fde047; background: #fff; flex-shrink: 0; }
-    .ach-toast.shadow-toast img { border-color: #d8b4fe; }
+    .ach-toast img { width: 50px; height: 50px; border-radius: 10px; border: 2px solid #fde047; background: #fff; flex-shrink: 0; }
     .ach-toast-label { font-size: 11px; color: #facc15; font-weight: bold; }
     .ach-toast.shadow-toast .ach-toast-label { color: #d8b4fe; }
-    .ach-toast-title { font-size: 15px; font-weight: bold; margin-top: 2px; }
+    .ach-toast-title { font-size: 14.5px; font-weight: bold; margin-top: 2px; }
     .ach-toast-desc { font-size: 11px; color: #cbd5e1; margin-top: 2px; }
 
     @media (max-width: 880px) {
@@ -280,8 +265,7 @@
       #top-area { flex-direction: column; }
       #center-stage { order: -1; height: 340px; width: 100%; }
       .side-panel { width: 100%; max-height: 240px; border: none !important; border-top: 2px solid #334155 !important; }
-      #bottom-area { height: 295px; }
-      .hud-top { flex-wrap: wrap; }
+      #bottom-area { height: 315px; }
     }
   </style>
 </head>
@@ -342,10 +326,11 @@
   <!-- 下部：タブ切り替えエリア -->
   <section id="bottom-area">
     <div id="tab-bar">
-      <button type="button" class="tab-btn active" onclick="switchBottomTab('multi', this)">🌐 マルチ接続</button>
+      <button type="button" class="tab-btn active" onclick="switchBottomTab('multi', this)">🌐 マルチ</button>
+      <button type="button" class="tab-btn farm-tab" onclick="switchBottomTab('farm', this)">🌱 交配農園</button>
+      <button type="button" class="tab-btn stock-tab" onclick="switchBottomTab('stock', this)">📈 先物市場</button>
       <button type="button" class="tab-btn dragon-tab" onclick="switchBottomTab('dragon', this)">🐉 スイカ龍</button>
-      <button type="button" class="tab-btn mini-tab" onclick="switchBottomTab('minigame', this)">🎮 ミニゲーム</button>
-      <button type="button" class="tab-btn prestige-tab" onclick="switchBottomTab('prestige', this)">✨ 転生 <span id="tab-seed-badge"></span></button>
+      <button type="button" class="tab-btn prestige-tab" onclick="switchBottomTab('prestige', this)">✨ 季節転生 <span id="tab-seed-badge"></span></button>
       <button type="button" class="tab-btn" onclick="switchBottomTab('stats', this)">📊 統計</button>
       <button type="button" class="tab-btn" onclick="switchBottomTab('ach', this)">🏆 実績 <span id="tab-ach-badge"></span></button>
       <button type="button" class="tab-btn" onclick="switchBottomTab('bought', this)">✅ 購入済</button>
@@ -369,111 +354,96 @@
           <button type="button" class="btn btn-dark" onclick="recreatePeer()">ID再発行</button>
         </div>
         <div style="font-size:12px; color:#64748b;">
-          💡 2人プレイ手順：1人目が「招待URLコピー」または「QRコード表示」→ 2人目がスマホや別PCで開くと自動接続します。スイカ連打＆水かけバケツで協力しましょう！
+          💡 2人プレイ特典：2人同時に龍をなでると絆XP3倍！交配農園の水やりや先物市場の利益も2人で共有されます。
         </div>
       </div>
 
-      <!-- 2. 🐉 スイカ龍の育成 -->
+      <!-- 2. 🌱 スイカ交配農園（ミニゲーム1） -->
+      <div id="tab-farm" class="tab-pane">
+        <div class="farm-layout">
+          <div>
+            <div class="farm-grid" id="farm-grid"></div>
+            <div style="display:flex; gap:5px; margin-top:6px;">
+              <button type="button" class="btn btn-blue" onclick="requestFarmAction('waterAll')">💧 全体に水やり</button>
+              <button type="button" class="btn" onclick="requestFarmAction('harvestAll')">🧺 成熟一括収穫</button>
+            </div>
+          </div>
+          <div class="farm-side">
+            <div style="font-size:12px; font-weight:bold; margin-bottom:4px;">
+              種を選択（農園パッシブ: 生産<b id="farm-prod-bonus" style="color:#16a34a;">+0%</b> / 冷却<b id="farm-cool-bonus" style="color:#0284c7;">+0%</b> / 発見種: <b id="farm-unlocked-cnt">2</b>/10）
+            </div>
+            <div class="seed-palette" id="seed-palette"></div>
+            <div style="font-size:11px; color:#475569; line-height:1.4;" id="farm-hint">
+              💡 空きマスをクリックで種まき、成長中をクリックで個別水やり（成長2倍）、成熟（金枠）で収穫！隣接する作物の組み合わせで新種が突然変異します。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 📈 スイカ先物市場（ミニゲーム2） -->
+      <div id="tab-stock" class="tab-pane">
+        <div class="stock-header">
+          <span style="font-weight:bold;">信用レバレッジ:</span>
+          <button type="button" class="qty-btn active" onclick="setLeverage(1, this)">1倍</button>
+          <button type="button" class="qty-btn" onclick="setLeverage(2, this)">2倍</button>
+          <button type="button" class="qty-btn" onclick="setLeverage(5, this)">5倍</button>
+          <span style="font-size:11.5px; color:#475569;">｜ 評価損益合計: <b id="stock-total-pnl">0</b> 🍉 ｜ 確定利益累計: <b id="stock-realized">0</b></span>
+          <button type="button" class="btn btn-dark" style="margin-left:auto;" onclick="requestStockAction('closeAll')">全ポジション決済</button>
+        </div>
+        <div class="stock-grid" id="stock-grid"></div>
+      </div>
+
+      <!-- 4. 🐉 スイカ龍の育成（絆＆共鳴システム） -->
       <div id="tab-dragon" class="tab-pane">
         <div class="dragon-layout">
           <div class="dragon-card">
-            <div class="dragon-art" id="dragon-art-btn" title="クリックしてなでる！" onclick="requestPetDragon()">
+            <div class="dragon-art" title="クリックしてなでる！" onclick="requestPetDragon()">
               <img id="dragon-img" src="" alt="スイカ龍" />
             </div>
-            <div style="font-weight:bold; font-size:14px; color:#15803d;" id="dragon-stage-name">神秘のスイカのタネ</div>
-            <div style="font-size:11px; color:#64748b; margin:2px 0 6px;">Lv.<span id="dragon-lv">0</span> / 5（なでた回数: <span id="dragon-pets">0</span>）</div>
-            <button type="button" class="btn" id="dragon-evolve-btn" style="width:100%;" onclick="requestEvolveDragon()">進化させる</button>
-            <div style="font-size:10.5px; color:#475569; margin-top:4px;" id="dragon-cost-text"></div>
+            <div style="font-weight:bold; font-size:14px; color:#6d28d9;" id="dragon-stage-name">神秘のスイカのタネ</div>
+            <div style="font-size:11px; color:#475569; margin:2px 0;">
+              進化Lv.<b id="dragon-lv">0</b>/5 ｜ 絆Lv.<b id="dragon-bond-lv" style="color:#db2777;">1</b> (<span id="dragon-bond-xp">0</span>/<span id="dragon-bond-next">20</span>)
+            </div>
+            <div style="display:flex; gap:4px; margin:6px 0 4px;">
+              <button type="button" class="btn btn-purple" style="flex:1;" onclick="requestPetDragon()">✋ なでる</button>
+              <button type="button" class="btn" id="dragon-evolve-btn" style="flex:1;" onclick="requestEvolveDragon()">⬆️ 進化</button>
+            </div>
+            <div style="font-size:10.5px; color:#475569;" id="dragon-cost-text"></div>
           </div>
           <div class="dragon-auras">
-            <div style="font-weight:bold; font-size:12.5px; color:#15803d;">
-              ✨ ドラゴンオーラ装備（枠: <span id="dragon-aura-slots">0 / 0</span>）
-              <small style="color:#64748b; font-weight:normal;">※Lv.1で1枠、Lv.5で2枠装備可能</small>
+            <div style="font-weight:bold; font-size:12px; color:#6d28d9;">
+              ✨ 神獣オーラ（枠: <span id="dragon-aura-slots">0 / 0</span>）｜ 絆ボーナス: 全生産<b id="dragon-bond-bonus">+0%</b>
             </div>
             <div class="aura-grid" id="dragon-aura-list"></div>
           </div>
         </div>
       </div>
 
-      <!-- 3. 🎮 オリジナルミニゲーム -->
-      <div id="tab-minigame" class="tab-pane">
-        <div class="mini-nav">
-          <button type="button" class="mini-sub-btn active" onclick="switchMiniPane('smash', this)">🏏 スイカ割り道場</button>
-          <button type="button" class="mini-sub-btn" onclick="switchMiniPane('river', this)">🌊 川下りキャッチ</button>
-          <button type="button" class="mini-sub-btn" onclick="switchMiniPane('juice', this)">🥤 特製ジュース調合</button>
-        </div>
-
-        <div id="mini-smash" class="mini-pane active">
-          <div class="flex-row" style="margin-bottom:4px;">
-            <span>連続PERFECT: <b id="smash-combo" style="color:#ea580c;">0</b> コンボ</span>
-            <span>｜ スタミナ: <b id="smash-stamina">5</b> / 5 <small id="smash-regen" style="color:#64748b;"></small></span>
-            <button type="button" class="btn btn-orange" id="smash-hit-btn" onclick="triggerSmashHit()">🏏 ど真ん中で叩く！</button>
-            <span id="smash-result" style="font-weight:bold; font-size:12px;"></span>
-          </div>
-          <div class="smash-bar-wrap">
-            <div class="smash-good-zone"></div>
-            <div class="smash-perfect-zone"></div>
-            <div id="smash-marker"></div>
-          </div>
-          <div style="font-size:11px; color:#64748b;">緑のど真ん中（PERFECT）で叩くとCPSに応じた特大スイカ＆コンボ倍率UP！外すと熱+10%。</div>
-        </div>
-
-        <div id="mini-river" class="mini-pane">
-          <div class="flex-row" style="margin-bottom:6px;">
-            <button type="button" class="btn btn-blue" id="river-start-btn" onclick="startRiverGame()">🌊 川下り開始（15秒）</button>
-            <span>残り: <b id="river-time">0</b>秒 ｜ スコア: <b id="river-score">0</b> pt</span>
-            <span id="river-cd-text" style="font-size:11px; color:#64748b;"></span>
-          </div>
-          <canvas id="river-canvas" width="560" height="105"></canvas>
-          <div style="font-size:11px; color:#64748b; margin-top:4px;">流れてくる 🍉(+10pt) / ✨(+35pt) / 🧊(本編冷却-12%&+5pt) をタップ！🐦‍⬛カラス(-20pt)は避けよう！</div>
-        </div>
-
-        <div id="mini-juice" class="mini-pane">
-          <div class="flex-row" style="margin-bottom:6px;">
-            <span>素材を3つ選択:</span>
-            <button type="button" class="ing-btn" onclick="pickIngredient('🍉')">🍉果肉</button>
-            <button type="button" class="ing-btn" onclick="pickIngredient('🧊')">🧊極氷</button>
-            <button type="button" class="ing-btn" onclick="pickIngredient('🌿')">🌿ミント</button>
-            <button type="button" class="ing-btn" onclick="pickIngredient('🍯')">🍯はちみつ</button>
-            <button type="button" class="ing-btn" onclick="pickIngredient('🌶️')">🌶️激辛</button>
-          </div>
-          <div class="flex-row" style="margin-bottom:4px;">
-            <span>シェイカー:</span>
-            <span class="cup-slot" id="cup-0"></span>
-            <span class="cup-slot" id="cup-1"></span>
-            <span class="cup-slot" id="cup-2"></span>
-            <button type="button" class="btn btn-purple" id="juice-mix-btn" onclick="mixJuice()" disabled>🍸 シェイク！</button>
-            <button type="button" class="btn btn-dark" onclick="clearCup()">クリア</button>
-            <span id="juice-cd" style="font-size:11px; color:#64748b;"></span>
-          </div>
-          <div style="font-size:11.5px; color:#475569;">発見済みレシピ: <b id="juice-recipe-count">0</b> / 8 ｜ <span id="juice-last-msg">好きな3つを混ぜて特製バフを作ろう！</span></div>
-        </div>
-      </div>
-
-      <!-- 4. ✨ 転生 -->
+      <!-- 5. ✨ 季節転生（シーズン・アセンション） -->
       <div id="tab-prestige" class="tab-pane">
         <div class="prestige-box">
-          <div style="flex:1; min-width:220px;">
-            <div>現在の名声: <b id="p-level" style="color:#b45309;">Lv.0</b>（永続生産ボーナス: <b id="p-bonus" style="color:#16a34a;">+0%</b>）</div>
-            <div style="margin-top:3px;">所持 <b>🌱 黄金の種</b>: <b id="p-seeds" style="color:#d97706; font-size:15px;">0</b> 個</div>
-            <div style="font-size:11px; color:#78350f; margin-top:2px;">次の種まであと: <b id="p-next">0</b> 🍉</div>
+          <div style="flex:1; min-width:210px;">
+            <div>現在の季節: <b id="cur-season-label">🌱 始まりの季節</b> ｜ 名声: <b id="p-level" style="color:#b45309;">Lv.0</b>（<b id="p-bonus" style="color:#16a34a;">+0%</b>）</div>
+            <div style="margin-top:2px;">所持 <b>🌱 黄金の種</b>: <b id="p-seeds" style="color:#d97706; font-size:15px;">0</b> 個（次の種まで: <b id="p-next">0</b> 🍉）</div>
           </div>
           <div>
-            <button type="button" class="btn btn-gold" id="ascend-btn" onclick="requestAscend()" style="padding:10px 14px; font-size:13px;">
-              ✨ 転生する（+<span id="p-pending">0</span> 🌱）
+            <button type="button" class="btn btn-gold" id="ascend-btn" onclick="requestAscend()" style="padding:9px 13px; font-size:13px;">
+              ✨ 選んだ季節へ転生（+<span id="p-pending">0</span> 🌱）
             </button>
           </div>
         </div>
-        <div style="font-weight:bold; font-size:12px; margin-bottom:6px; color:#78350f;">🌟 天界アップグレード（転生後も維持・全14種）</div>
+        <div style="font-weight:bold; font-size:12px; margin-bottom:5px; color:#78350f;">🗓️ 次の周回の「季節」を選択（本家にはない周回ルール変化）</div>
+        <div class="season-grid" id="season-grid"></div>
+        <div style="font-weight:bold; font-size:12px; margin-bottom:5px; color:#78350f;">🌟 天界アップグレード（転生後も維持）</div>
         <div class="heavenly-grid" id="heavenly-list"></div>
       </div>
 
-      <!-- 5. 📊 統計 -->
+      <!-- 6. 📊 統計 -->
       <div id="tab-stats" class="tab-pane">
         <div class="stat-grid" id="stats-grid"></div>
       </div>
 
-      <!-- 6. 🏆 実績 -->
+      <!-- 7. 🏆 実績 -->
       <div id="tab-ach" class="tab-pane">
         <div class="ach-section-title">🏆 通常実績（<span id="ach-normal-cnt">0 / 0</span>）</div>
         <div class="ach-grid" id="ach-grid"></div>
@@ -481,12 +451,12 @@
         <div class="ach-grid" id="ach-shadow-grid"></div>
       </div>
 
-      <!-- 7. ✅ 購入済み強化 -->
+      <!-- 8. ✅ 購入済み強化 -->
       <div id="tab-bought" class="tab-pane">
         <div class="ach-grid" id="bought-grid"></div>
       </div>
 
-      <!-- 8. 🛠️ デバッグ -->
+      <!-- 9. 🛠️ デバッグ -->
       <div id="tab-debug" class="tab-pane">
         <div class="flex-row">
           <label style="font-weight:bold; cursor:pointer;">
@@ -507,23 +477,23 @@
             <button type="button" class="btn" onclick="requestDebug('addScore', 1e7)">+10 million</button>
             <button type="button" class="btn" onclick="requestDebug('addScore', 1e10)">+10 billion</button>
             <button type="button" class="btn btn-red" onclick="requestDebug('setScore', 0)">0にする</button>
-            <button type="button" class="btn btn-gold" onclick="requestDebug('spawnGolden')">✨黄金スイカ出現</button>
+            <button type="button" class="btn btn-gold" onclick="requestDebug('spawnGolden')">✨黄金スイカ</button>
           </div>
           <div class="flex-row">
             <span>🔥熱:</span>
             <button type="button" class="btn btn-blue" onclick="requestDebug('setHeat', 0)">0%</button>
-            <button type="button" class="btn btn-orange" onclick="requestDebug('setHeat', 99)">99%</button>
+            <button type="button" class="btn btn-orange" onclick="requestDebug('setHeat', 85)">85%</button>
             <button type="button" class="btn btn-red" onclick="requestDebug('setHeat', 100)">100%</button>
             <span>｜ 一括:</span>
-            <button type="button" class="btn btn-gold" onclick="requestDebug('addSeeds', 50)">🌱種 +50</button>
-            <button type="button" class="btn btn-purple" onclick="requestDebug('unlockAllUpgrades')">全通常強化</button>
+            <button type="button" class="btn btn-gold" onclick="requestDebug('addSeeds', 50)">🌱種+50</button>
+            <button type="button" class="btn btn-purple" onclick="requestDebug('unlockAllSeeds')">全品種解放</button>
             <button type="button" class="btn btn-purple" onclick="requestDebug('addAllFacilities', 10)">全施設+10</button>
             <button type="button" class="btn" onclick="requestDebug('maxDragon')">🐉龍LvMAX</button>
           </div>
         </div>
       </div>
 
-      <!-- 9. ⚙️ 設定 -->
+      <!-- 10. ⚙️ 設定（ファイル書き出し・読み込み＆完全初期化） -->
       <div id="tab-settings" class="tab-pane">
         <div class="flex-row">
           <label style="cursor:pointer; font-weight:bold;">
@@ -531,8 +501,14 @@
           </label>
         </div>
         <div class="flex-row">
-          <button type="button" class="btn btn-blue" id="save-btn" onclick="saveGame()">💾 今すぐセーブ（ホスト）</button>
-          <button type="button" class="btn btn-red" id="reset-btn" onclick="resetGame()">🗑️ 全データ初期化</button>
+          <button type="button" class="btn btn-blue" onclick="saveGame()">💾 ブラウザに手動セーブ</button>
+          <button type="button" class="btn btn-purple" onclick="exportSaveFile()">📤 セーブデータをファイル書き出し (.json)</button>
+          <button type="button" class="btn btn-orange" onclick="document.getElementById('import-file-input').click()">📥 ファイルから読み込み</button>
+          <input type="file" id="import-file-input" accept=".json,application/json" style="display:none;" onchange="importSaveFile(event)" />
+          <button type="button" class="btn btn-red" onclick="resetGame()">🗑️ 全データ完全初期化</button>
+        </div>
+        <div style="font-size:11.5px; color:#64748b;">
+          ※書き出した `.json` ファイルを保管しておけば、別のブラウザや端末でも続きから遊べます。
         </div>
       </div>
     </div>
@@ -554,7 +530,7 @@
 
 <script>
 // =========================================================================
-// 🎛️ ゲームバランス・施設・強化・転生の一括設定
+// 🎛️ ゲームバランス・座標・価格・農園・市場・転生の一括設定
 // =========================================================================
 const GAME_CONFIG = {
   melon: {
@@ -568,7 +544,8 @@ const GAME_CONFIG = {
     naturalCoolPerSec: 0.6,
     heatPerProdCpsRatio: 0.12,
     overheatRecoverHeat: 75,
-    overheatAutoCoolSec: 2.5,
+    overheatAutoCoolSec: 3.0,
+    overheatGraceSec: 3.0, // オーバーヒート復帰後の保護時間（点滅防止）
     sellRefundRate: 0.5,
     heatBonus1: { threshold: 50, mult: 2 },
     heatBonus2: { threshold: 80, mult: 3 },
@@ -584,11 +561,40 @@ const GAME_CONFIG = {
       heatWaveGain: 55, stealPercent: 0.10, clotMult: 0.5, clotSec: 15
     }
   },
+  // 🌱 スイカ交配農園（全10品種）
+  farm: {
+    gridSize: 16, // 4x4
+    crops: [
+      { id: 'c_suika',   name: '小玉スイカ',     emoji: '🍉', growSec: 16, costCpsSec: 2,  rewardCpsSec: 8,  prodBonus: 0.02, coolBonus: 0.00, starter: true,  desc: '基本品種。生産+2%/株' },
+      { id: 'c_mint',    name: '氷結ミント',     emoji: '🌿', growSec: 20, costCpsSec: 3,  rewardCpsSec: 5,  prodBonus: 0.00, coolBonus: 0.05, starter: true,  desc: '基本品種。冷却効率+5%/株' },
+      { id: 'c_ice',     name: '雪見メロン',     emoji: '🧊', growSec: 28, costCpsSec: 5,  rewardCpsSec: 12, prodBonus: 0.01, coolBonus: 0.10, parents: ['c_suika','c_mint'], prob: 0.35, desc: '交配種(🍉+🌿)。冷却+10%/株' },
+      { id: 'c_honey',   name: '蜂蜜スイカ',     emoji: '🍯', growSec: 32, costCpsSec: 6,  rewardCpsSec: 24, prodBonus: 0.05, coolBonus: 0.00, parents: ['c_suika','c_suika'], prob: 0.25, desc: '交配種(🍉+🍉)。収穫報酬大' },
+      { id: 'c_chili',   name: '溶岩トウガラシ', emoji: '🌶️', growSec: 25, costCpsSec: 5,  rewardCpsSec: 15, prodBonus: 0.07, coolBonus: -0.04,parents: ['c_honey','c_mint'], prob: 0.30, desc: '交配種(🍯+🌿)。生産+7%だが熱上昇' },
+      { id: 'c_aqua',    name: '深海ジュエル',   emoji: '💎', growSec: 40, costCpsSec: 8,  rewardCpsSec: 30, prodBonus: 0.04, coolBonus: 0.12, parents: ['c_ice','c_mint'],   prob: 0.28, desc: '交配種(🧊+🌿)。冷却+12%＆生産+4%' },
+      { id: 'c_gold',    name: '黄金スイカ苗',   emoji: '✨', growSec: 48, costCpsSec: 12, rewardCpsSec: 55, prodBonus: 0.08, coolBonus: 0.04, parents: ['c_honey','c_ice'],  prob: 0.22, desc: '交配種(🍯+🧊)。収穫時に種獲得チャンス' },
+      { id: 'c_star',    name: '星屑ベリー',     emoji: '🌟', growSec: 55, costCpsSec: 15, rewardCpsSec: 70, prodBonus: 0.10, coolBonus: 0.06, parents: ['c_aqua','c_gold'],  prob: 0.20, desc: '交配種(💎+✨)。全能力大幅UP' },
+      { id: 'c_dragon',  name: '龍鱗フルーツ',   emoji: '🐉', growSec: 65, costCpsSec: 20, rewardCpsSec: 90, prodBonus: 0.12, coolBonus: 0.08, parents: ['c_chili','c_gold'], prob: 0.18, desc: '交配種(🌶️+✨)。収穫で龍の絆XP+5' },
+      { id: 'c_eternal', name: '世界樹のスイカ', emoji: '🌳', growSec: 80, costCpsSec: 30, rewardCpsSec: 150,prodBonus: 0.18, coolBonus: 0.15, parents: ['c_star','c_dragon'],prob: 0.15, desc: '究極交配種(🌟+🐉)。収穫で黄金の種+1' }
+    ]
+  },
+  // 📈 スイカ先物市場（全10銘柄）
+  stocks: [
+    { id: 's_wkr', sym: 'WKR', name: 'バイト人材株',   basePrice: 15,  vol: 0.08 },
+    { id: 's_fld', sym: 'FLD', name: '海辺農園REIT',   basePrice: 35,  vol: 0.10 },
+    { id: 's_rbo', sym: 'RBO', name: '割りロボ重工',   basePrice: 75,  vol: 0.13 },
+    { id: 's_fac', sym: 'FAC', name: 'スイカ製菓HD',   basePrice: 140, vol: 0.11 },
+    { id: 's_pmp', sym: 'PMP', name: '冷却ポンプ水道', basePrice: 55,  vol: 0.07 },
+    { id: 's_glc', sym: 'GLC', name: '氷山海運ライン', basePrice: 190, vol: 0.15 },
+    { id: 's_lab', sym: 'LAB', name: '遺伝子バイオ',   basePrice: 320, vol: 0.18 },
+    { id: 's_pln', sym: 'PLN', name: '惑星開拓公社',   basePrice: 580, vol: 0.16 },
+    { id: 's_glx', sym: 'GLX', name: '銀河メロン商事', basePrice: 950, vol: 0.20 },
+    { id: 's_omn', sym: 'OMN', name: '全宇宙創造ファンド',basePrice: 1800,vol: 0.24 }
+  ],
   dragon: {
     stages: [
-      { lv: 0, name: '神秘のスイカのタネ', emoji: '🌰', bg1: '#86efac', bg2: '#15803d', costType: 'score', costVal: 500, label: '🍉 500 で孵化させる' },
-      { lv: 1, name: 'スイカの双葉',       emoji: '🌱', bg1: '#4ade80', bg2: '#166534', costType: 'fac',   facId: 'worker',    costVal: 10, label: 'スイカ割りバイト 10人を捧げる' },
-      { lv: 2, name: 'スイカ幼龍',         emoji: '🦎', bg1: '#22c55e', bg2: '#0f766e', costType: 'fac',   facId: 'field',     costVal: 10, label: '海辺のスイカ畑 10個を捧げる' },
+      { lv: 0, name: '神秘のスイカのタネ', emoji: '🌰', bg1: '#86efac', bg2: '#15803d', costType: 'score', costVal: 500, label: '🍉 500 で孵化' },
+      { lv: 1, name: 'スイカの双葉',       emoji: '🌱', bg1: '#4ade80', bg2: '#166534', costType: 'fac',   facId: 'worker',    costVal: 10, label: 'バイト 10人を捧げる' },
+      { lv: 2, name: 'スイカ幼龍',         emoji: '🦎', bg1: '#22c55e', bg2: '#0f766e', costType: 'fac',   facId: 'field',     costVal: 10, label: 'スイカ畑 10個を捧げる' },
       { lv: 3, name: '氷水スイカ龍',       emoji: '🐉', bg1: '#38bdf8', bg2: '#0369a1', costType: 'cool',  facId: 'sprinkler', costVal: 5,  label: 'スプリンクラー 5台を捧げる' },
       { lv: 4, name: '紅蓮スイカ龍',       emoji: '🔥', bg1: '#f87171', bg2: '#991b1b', costType: 'fac',   facId: 'factory',   costVal: 10, label: 'スイカ工場 10個を捧げる' },
       { lv: 5, name: '銀河スイカ神龍',     emoji: '👑', bg1: '#facc15', bg2: '#7c3aed', costType: 'max',   costVal: 0,  label: '最終形態（オーラ2枠解放！）' }
@@ -602,15 +608,15 @@ const GAME_CONFIG = {
       { id: 'd_prestige',reqLv: 5, name: '🌌 神龍の威光',   desc: '全生産量 x2.2＆名声効果+50%' }
     ]
   },
-  minigames: {
-    smashMaxStamina: 5,
-    smashRegenSec: 15,
-    riverCooldownSec: 25,
-    juiceCooldownSec: 25
-  },
+  // ✨ 季節転生（シーズン）設定
+  seasons: [
+    { id: 'spring', name: '🌸 春・芽吹きの季節', desc: '農園の成長速度2倍＆交配確率+15%・全生産+20%' },
+    { id: 'summer', name: '🌻 夏・灼熱の季節',   desc: 'クリック生産3倍＆熱ボーナスさらに+1倍（熱上昇+20%）' },
+    { id: 'autumn', name: '🍁 秋・豊穣の季節',   desc: '施設生産+60%＆先物市場の利益+30%' },
+    { id: 'winter', name: '❄️ 冬・極冷の季節',   desc: '全冷却効率2.5倍＆施設価格10%OFF' }
+  ],
   prestige: {
     baseRequirement: 10000, exponent: 0.5, bonusPerLevelPercent: 5,
-    // 🌟 天界アップグレード（全14種）
     heavenlyUpgrades: [
       { id: 'h_awakening',     name: '黄金の目覚め',       desc: '名声レベルの生産ボーナス効果が 2倍',               seedCost: 1 },
       { id: 'h_bulk_buy',      name: 'まとめ買い許可証',   desc: '施設ショップに x10 / x100 / MAX ボタンを追加',     seedCost: 2 },
@@ -618,17 +624,16 @@ const GAME_CONFIG = {
       { id: 'h_starter_click', name: '種まきの記憶',       desc: '基礎クリック生産量 +10（転生直後から有効）',       seedCost: 4 },
       { id: 'h_cool_spring',   name: '天界の湧き水',       desc: '自然冷却 +2.0%/s ＆ 手動水かけ冷却 +15%',          seedCost: 6 },
       { id: 'h_solar_fever',   name: '常夏の太陽',         desc: '熱ボーナス倍率（x2, x3）がさらに +1倍',            seedCost: 12 },
-      { id: 'h_golden_luck',   name: '幸運の引き寄せ',     desc: '黄金スイカの出現頻度が2倍＆Good確率+10%',          seedCost: 18 },
+      { id: 'h_farm_auto',     name: '精霊の自動灌漑',     desc: '農園の作物が常に水やり状態になり交配率UP',        seedCost: 16 },
+      { id: 'h_golden_luck',   name: '幸運の引き寄せ',     desc: '黄金スイカの出現頻度が2倍＆Good確率+10%',          seedCost: 20 },
       { id: 'h_spirit_boost',  name: 'スイカ精霊の加護',   desc: '全施設の生産量 +50%',                             seedCost: 25 },
-      { id: 'h_keep_workers',  name: '熟練スタッフ維持',   desc: '転生時にバイト10人＆ポンプ5台を最初から所持',      seedCost: 50 },
-      { id: 'h_mini_stamina',  name: '道場の秘伝茶',       desc: 'スイカ割りスタミナ回復速度が 2倍',                 seedCost: 15 },
-      { id: 'h_river_net',     name: '黄金のたも網',       desc: '川下りキャッチの獲得スイカ報酬が 1.5倍',           seedCost: 20 },
-      { id: 'h_juice_master',  name: '神仙のレシピ帳',     desc: '特製ジュースのバフ効果時間が +8秒延長',            seedCost: 30 },
+      { id: 'h_stock_insider', name: '天界インサイダー',   desc: '先物市場の最大保有単位が 5倍 に増加',              seedCost: 35 },
       { id: 'h_sell_fair',     name: '公正な買取商',       desc: '施設売却時の返金率が 50% → 80% にアップ',         seedCost: 40 },
-      { id: 'h_celestial_10x', name: '天界スイカ祭壇',     desc: '全生産量＆クリック生産量がさらに 3倍',             seedCost: 100 }
+      { id: 'h_keep_workers',  name: '熟練スタッフ維持',   desc: '転生時にバイト10人＆ポンプ5台を最初から所持',      seedCost: 50 },
+      { id: 'h_dragon_bond',   name: '神獣の魂の契約',     desc: '転生時にスイカ龍の進化Lvと絆Lvをそのまま維持',    seedCost: 75 },
+      { id: 'h_celestial_10x', name: '天界スイカ祭壇',     desc: '全生産量＆クリック生産量がさらに 3倍',             seedCost: 120 }
     ]
   },
-  // ⚡ 通常アップグレード（全20種）
   upgrades: [
     { id: 'u_wood',    name: '木の棒',               desc: 'クリック生産量 +1',            cost: 15,        effectType: 'clickAdd',    value: 1,    req: s => s.stats.totalClicks >= 5 },
     { id: 'u_bucket1', name: 'ブリキのバケツ',       desc: '水かけ冷却量 +15%',            cost: 30,        effectType: 'coolAdd',     value: 15,   req: s => s.stats.totalSplashes >= 1 },
@@ -651,34 +656,32 @@ const GAME_CONFIG = {
     { id: 'u_dim2',    name: '時空歪曲ハーベスター', desc: '次元スイカ裂け目 生産2倍',     cost: 4e8,       effectType: 'prodMult',    targetId: 'dim',     value: 2, req: s => s.facilities.dim >= 1 },
     { id: 'u_cosmic',  name: 'ビッグバン包丁',       desc: 'クリック生産量 5倍',           cost: 1e9,       effectType: 'clickMult',   value: 5,    req: s => s.purchased.includes('u_diamond') && s.stats.allTimeScore >= 1e8 }
   ],
-  // 🏭 生産施設（全10種）
   prodFacilities: [
-    { id: 'worker',  name: 'スイカ割りバイト',     baseCps: 1,         baseCost: 20,        costScale: 1.20 },
-    { id: 'field',   name: '海辺のスイカ畑',       baseCps: 6,         baseCost: 110,       costScale: 1.22 },
-    { id: 'robo',    name: '自動割りロボ',         baseCps: 28,        baseCost: 600,       costScale: 1.24 },
-    { id: 'factory', name: 'スイカ工場',           baseCps: 140,       baseCost: 3000,      costScale: 1.25 },
-    { id: 'lab',     name: '品種改良ラボ',         baseCps: 850,       baseCost: 22000,     costScale: 1.26 },
-    { id: 'planet',  name: 'スイカ惑星開拓団',     baseCps: 6500,      baseCost: 220000,    costScale: 1.27 },
-    { id: 'galaxy',  name: 'スイカ銀河帝国',       baseCps: 55000,     baseCost: 3500000,   costScale: 1.28 },
-    { id: 'dim',     name: '次元スイカ裂け目',     baseCps: 480000,    baseCost: 4.5e7,     costScale: 1.29 },
-    { id: 'nebula',  name: '超新星メロン星雲',     baseCps: 4.5e6,     baseCost: 6.5e8,     costScale: 1.30 },
-    { id: 'omniverse',name: '全宇宙スイカ創造神',  baseCps: 4.2e7,     baseCost: 1e10,      costScale: 1.31 }
+    { id: 'worker',   name: 'スイカ割りバイト',     baseCps: 1,       baseCost: 20,      costScale: 1.20 },
+    { id: 'field',    name: '海辺のスイカ畑',       baseCps: 6,       baseCost: 110,     costScale: 1.22 },
+    { id: 'robo',     name: '自動割りロボ',         baseCps: 28,      baseCost: 600,     costScale: 1.24 },
+    { id: 'factory',  name: 'スイカ工場',           baseCps: 140,     baseCost: 3000,    costScale: 1.25 },
+    { id: 'lab',      name: '品種改良ラボ',         baseCps: 850,     baseCost: 22000,   costScale: 1.26 },
+    { id: 'planet',   name: 'スイカ惑星開拓団',     baseCps: 6500,    baseCost: 220000,  costScale: 1.27 },
+    { id: 'galaxy',   name: 'スイカ銀河帝国',       baseCps: 55000,   baseCost: 3500000, costScale: 1.28 },
+    { id: 'dim',      name: '次元スイカ裂け目',     baseCps: 480000,  baseCost: 4.5e7,   costScale: 1.29 },
+    { id: 'nebula',   name: '超新星メロン星雲',     baseCps: 4.5e6,   baseCost: 6.5e8,   costScale: 1.30 },
+    { id: 'omniverse',name: '全宇宙スイカ創造神',   baseCps: 4.2e7,   baseCost: 1e10,    costScale: 1.31 }
   ],
-  // 🪣 冷却施設（全8種）
   coolFacilities: [
-    { id: 'pumper',    name: '水くみポンプ',           baseCoolCps: 1.2,      baseCost: 45,        costScale: 1.22 },
-    { id: 'fan',       name: '大型扇風機',             baseCoolCps: 6.0,      baseCost: 240,       costScale: 1.24 },
-    { id: 'sprinkler', name: 'スプリンクラー',         baseCoolCps: 25.0,     baseCost: 1100,      costScale: 1.25 },
-    { id: 'glacier',   name: '氷山輸送船',             baseCoolCps: 120.0,    baseCost: 5200,      costScale: 1.26 },
-    { id: 'polar',     name: '極地冷却プラント',       baseCoolCps: 750.0,    baseCost: 38000,     costScale: 1.27 },
-    { id: 'zero',      name: '絶対零度ジェネレーター', baseCoolCps: 6000.0,   baseCost: 360000,    costScale: 1.28 },
-    { id: 'voidcold',  name: '暗黒宇宙コールドシンク', baseCoolCps: 48000.0,  baseCost: 4.2e6,     costScale: 1.29 },
-    { id: 'chronofrost',name: '時間凍結クリスタル',    baseCoolCps: 380000.0, baseCost: 5.5e7,     costScale: 1.30 }
+    { id: 'pumper',     name: '水くみポンプ',           baseCoolCps: 1.2,      baseCost: 45,      costScale: 1.22 },
+    { id: 'fan',        name: '大型扇風機',             baseCoolCps: 6.0,      baseCost: 240,     costScale: 1.24 },
+    { id: 'sprinkler',  name: 'スプリンクラー',         baseCoolCps: 25.0,     baseCost: 1100,    costScale: 1.25 },
+    { id: 'glacier',    name: '氷山輸送船',             baseCoolCps: 120.0,    baseCost: 5200,    costScale: 1.26 },
+    { id: 'polar',      name: '極地冷却プラント',       baseCoolCps: 750.0,    baseCost: 38000,   costScale: 1.27 },
+    { id: 'zero',       name: '絶対零度ジェネレーター', baseCoolCps: 6000.0,   baseCost: 360000,  costScale: 1.28 },
+    { id: 'voidcold',   name: '暗黒宇宙コールドシンク', baseCoolCps: 48000.0,  baseCost: 4.2e6,   costScale: 1.29 },
+    { id: 'chronofrost',name: '時間凍結クリスタル',     baseCoolCps: 380000.0, baseCost: 5.5e7,   costScale: 1.30 }
   ]
 };
 
 // =========================================================================
-// 🏆 実績定義（通常32個 ＋ 隠し実績10個 ＝ 合計42個）
+// 🏆 実績定義（通常32個 ＋ 隠し実績10個）
 // =========================================================================
 function makeBadgeSVG(bg1, bg2, emoji, isShadow = false) {
   const stroke = isShadow ? `<rect x="2" y="2" width="60" height="60" rx="13" fill="none" stroke="#d8b4fe" stroke-width="3" stroke-dasharray="6 4"/>` : '';
@@ -686,8 +689,7 @@ function makeBadgeSVG(bg1, bg2, emoji, isShadow = false) {
     <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/>
     </linearGradient></defs>
-    <rect width="64" height="64" rx="14" fill="url(#g)"/>
-    ${stroke}
+    <rect width="64" height="64" rx="14" fill="url(#g)"/>${stroke}
     <circle cx="32" cy="32" r="22" fill="rgba(255,255,255,0.2)"/>
     <text x="32" y="42" font-size="29" text-anchor="middle">${emoji}</text>
   </svg>`;
@@ -705,7 +707,7 @@ const ACHIEVEMENTS = [
   { id: 'a_wat1',   name: '初・水ぶっかけ',   desc: '初めてスイカに水をかけた',               img: makeBadgeSVG('#38bdf8','#0284c7','🪣'), check: s => s.stats.totalSplashes >= 1 },
   { id: 'a_wat20',  name: 'バケツリレー隊',   desc: '累計20回水をかけた',                     img: makeBadgeSVG('#0ea5e9','#0369a1','💧'), check: s => s.stats.totalSplashes >= 20 },
   { id: 'a_wat100', name: '水の守護者',       desc: '累計100回水をかけた',                    img: makeBadgeSVG('#0284c7','#1e3a8a','🌊'), check: s => s.stats.totalSplashes >= 100 },
-  { id: 'a_heat80', name: '灼熱スイカ',       desc: '熱80%以上の3倍ゾーンに到達した',         img: makeBadgeSVG('#fb923c','#c2410c','🔥'), check: s => s.heat >= 80 },
+  { id: 'a_heat80', name: '灼熱スイカ',       desc: '熱80%以上の高倍率ゾーンに到達',          img: makeBadgeSVG('#fb923c','#c2410c','🔥'), check: s => s.heat >= 80 },
   { id: 'a_sc100',  name: 'スイカ屋さん開業', desc: '累計生産 100 スイカ突破',                img: makeBadgeSVG('#a3e635','#4d7c0f','🏪'), check: s => s.stats.allTimeScore >= 100 },
   { id: 'a_sc1k',   name: 'スイカ長者',       desc: '累計生産 1,000 スイカ突破',              img: makeBadgeSVG('#facc15','#ca8a04','💰'), check: s => s.stats.allTimeScore >= 1000 },
   { id: 'a_sc100k', name: 'スイカ大富豪',     desc: '累計生産 100,000 スイカ突破',            img: makeBadgeSVG('#fbbf24','#b45309','👑'), check: s => s.stats.allTimeScore >= 1e5 },
@@ -725,27 +727,27 @@ const ACHIEVEMENTS = [
   { id: 'a_drg1',   name: 'タネからの芽生え', desc: 'スイカ龍を孵化させた（Lv.1）',           img: makeBadgeSVG('#86efac','#15803d','🌱'), check: s => s.dragon.level >= 1 },
   { id: 'a_drg3',   name: '氷水龍の覚醒',     desc: 'スイカ龍をLv.3に進化させた',             img: makeBadgeSVG('#38bdf8','#0369a1','🐉'), check: s => s.dragon.level >= 3 },
   { id: 'a_drg5',   name: '銀河スイカ神龍',   desc: 'スイカ龍を最終形態（Lv.5）まで育てた',   img: makeBadgeSVG('#fde047','#7c3aed','👑'), check: s => s.dragon.level >= 5 },
-  { id: 'a_smash1', name: '見事な真っ二つ！', desc: 'スイカ割り道場でPERFECTを出した',        img: makeBadgeSVG('#f87171','#dc2626','🏏'), check: s => s.stats.smashPerfects >= 1 },
-  { id: 'a_smash3', name: 'スイカ割り免許皆伝',desc: 'スイカ割り道場で3連続PERFECT達成',      img: makeBadgeSVG('#f43f5e','#881337','🥋'), check: s => s.stats.maxSmashCombo >= 3 },
-  { id: 'a_river1', name: '川下り名人',       desc: '川下りキャッチで100pt以上獲得',          img: makeBadgeSVG('#38bdf8','#0284c7','🚣'), check: s => s.stats.bestRiverScore >= 100 },
-  { id: 'a_juice3', name: 'スイカバーテンダー',desc: '特製ジュースのレシピを3種類発見',       img: makeBadgeSVG('#f472b6','#be185d','🥤'), check: s => (s.stats.recipesFound || []).length >= 3 },
-  { id: 'a_asc1',   name: '輪廻の果樹園',     desc: '初めて転生を行った',                     img: makeBadgeSVG('#fbbf24','#b45309','🔄'), check: s => s.prestigeCount >= 1 },
+  { id: 'a_farm4',  name: '品種改良ブリーダー',desc: '交配農園で4種類以上の品種を発見',       img: makeBadgeSVG('#4ade80','#15803d','🌿'), check: s => (s.farm.unlocked || []).length >= 4 },
+  { id: 'a_farm10', name: '世界樹の園芸家',   desc: '交配農園の全10品種を発見した',           img: makeBadgeSVG('#16a34a','#064e3b','🌳'), check: s => (s.farm.unlocked || []).length >= 10 },
+  { id: 'a_stk1',   name: 'スイカ投資家',     desc: '先物市場で初めて取引を成立させた',       img: makeBadgeSVG('#38bdf8','#1d4ed8','📈'), check: s => s.stats.stockTrades >= 1 },
+  { id: 'a_stk1m',  name: 'ウォール街のスイカ',desc: '先物市場の確定利益累計が 1 million 突破',img: makeBadgeSVG('#0284c7','#0f172a','💹'), check: s => s.stats.stockProfit >= 1e6 },
+  { id: 'a_asc1',   name: '季節の輪廻',       desc: '初めて季節転生を行った',                 img: makeBadgeSVG('#fbbf24','#b45309','🔄'), check: s => s.prestigeCount >= 1 },
 
   // 🌑 隠し実績（10個）
   { id: 's_pacifist', isShadow: true, name: '無打の悟り',       desc: '1回もスイカを叩かずにスコア100に到達',           img: makeBadgeSVG('#4c1d95','#1e1b4b','🧘',true), check: s => s.stats.totalClicks === 0 && s.score >= 100 },
   { id: 's_clutch',   isShadow: true, name: '間一髪の消火',     desc: '熱95%以上のギリギリ状態から水かけで冷却した',     img: makeBadgeSVG('#1e3a8a','#312e81','🧯',true), check: s => s.stats.clutchCools >= 1 },
   { id: 's_overheat5',isShadow: true, name: '焼きスイカ職人',   desc: '累計5回オーバーヒートさせた',                     img: makeBadgeSVG('#7f1d1d','#450a0a','🌋',true), check: s => s.stats.overheats >= 5 },
-  { id: 's_pet20',    isShadow: true, name: '龍と心が通じた',   desc: 'スイカ龍を20回なでた',                             img: makeBadgeSVG('#581c87','#14532d','💚',true), check: s => s.dragon.pets >= 20 },
-  { id: 's_spicy',    isShadow: true, name: '禁断のマグマ汁',   desc: '激辛スパイス3つで特製ジュースを調合した',         img: makeBadgeSVG('#991b1b','#3b0764','🌶️',true), check: s => (s.stats.recipesFound || []).includes('magma') },
+  { id: 's_bond5',    isShadow: true, name: '神獣との深い絆',   desc: 'スイカ龍の絆レベルが 5 に到達した',               img: makeBadgeSVG('#581c87','#14532d','💜',true), check: s => s.dragon.bondLv >= 5 },
   { id: 's_miss3',    isShadow: true, name: '黄金を見送る者',   desc: '黄金スイカをクリックせず3回見逃した',             img: makeBadgeSVG('#334155','#0f172a','👀',true), check: s => s.stats.missedGolden >= 3 },
   { id: 's_fast',     isShadow: true, name: '神速の指先',       desc: '1秒間に10回以上スイカを連打した',                 img: makeBadgeSVG('#6d28d9','#1e1b4b','⚡',true), check: s => s.stats.rapidClickBest >= 10 },
   { id: 's_coop',     isShadow: true, name: '二人の夏休み',     desc: 'PeerJSで2人協力マルチプレイを接続した',           img: makeBadgeSVG('#be185d','#3b0764','🤝',true), check: s => s.stats.coopConnected >= 1 },
-  { id: 's_allrecipe',isShadow: true, name: '伝説のソムリエ',   desc: '特製ジュースの全8レシピをコンプリートした',       img: makeBadgeSVG('#a21caf','#3b0764','🍸',true), check: s => (s.stats.recipesFound || []).length >= 8 },
+  { id: 's_lev5',     isShadow: true, name: 'フルレバ勝負師',   desc: '先物市場でレバレッジ5倍の取引を行った',         img: makeBadgeSVG('#991b1b','#1e1b4b','🎲',true), check: s => s.stats.maxLevUsed >= 5 },
+  { id: 's_4season',  isShadow: true, name: '四季を巡る者',     desc: '春夏秋冬すべての季節を経験した',                 img: makeBadgeSVG('#a21caf','#3b0764','🗓️',true), check: s => (s.stats.seasonsVisited || []).length >= 4 },
   { id: 's_cheater',  isShadow: true, name: '禁断のデバッガー', desc: 'デバッグモードを起動して世界の裏側を覗いた',       img: makeBadgeSVG('#1e293b','#4c1d95','🕵️',true), check: s => s.stats.debugUsed >= 1 }
 ];
 
 // =========================================================================
-// 🔊 Web Audio API 効果音エンジン
+// 🔊 Web Audio API 効果音
 // =========================================================================
 let soundEnabled = true;
 let audioCtx = null;
@@ -810,23 +812,24 @@ const NUMBER_UNITS = [
 ];
 function formatNumber(num, smallDecimals = 0) {
   if (!isFinite(num)) return '∞';
+  const sign = num < 0 ? '-' : '';
   const abs = Math.abs(num);
   if (abs < 1e6) {
-    if (smallDecimals > 0) return num.toLocaleString(undefined, { minimumFractionDigits: smallDecimals, maximumFractionDigits: smallDecimals });
-    return Math.floor(num).toLocaleString();
+    if (smallDecimals > 0) return sign + abs.toLocaleString(undefined, { minimumFractionDigits: smallDecimals, maximumFractionDigits: smallDecimals });
+    return sign + Math.floor(abs).toLocaleString();
   }
   for (let i = 0; i < NUMBER_UNITS.length; i++) {
-    if (abs >= NUMBER_UNITS[i].val) return `${(num / NUMBER_UNITS[i].val).toFixed(2)} ${NUMBER_UNITS[i].name}`;
+    if (abs >= NUMBER_UNITS[i].val) return `${sign}${(abs / NUMBER_UNITS[i].val).toFixed(2)} ${NUMBER_UNITS[i].name}`;
   }
   return num.toExponential(2);
 }
 
 // =========================================================================
-// ゲーム状態＆PeerJS管理
+// ゲーム状態＆セーブ管理（完全初期化・ファイル書き出し/読み込み対応）
 // =========================================================================
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
-const SAVE_KEY = 'suika_coop_save_v7';
+const SAVE_KEY = 'suika_coop_save_v8';
 
 let peer = null;
 let conn = null;
@@ -835,21 +838,34 @@ let autoJoinRoomId = null;
 
 let tradeMode = 'buy';
 let tradeQty = 1;
+let selectedSeedId = 'c_suika';
+let selectedLeverage = 1;
+let nextSeasonChoice = 'spring';
 let debugMode = false;
 let debugShowHitbox = false;
 let debugSpeedMult = 1;
 let recentClickTimestamps = [];
+let overheatGraceTimer = 0; // 点滅防止用の復帰後クールタイム
 
 function createInitialState() {
-  const fac = {};
-  GAME_CONFIG.prodFacilities.forEach(f => fac[f.id] = 0);
-  const coolFac = {};
-  GAME_CONFIG.coolFacilities.forEach(f => coolFac[f.id] = 0);
+  const fac = {}; GAME_CONFIG.prodFacilities.forEach(f => fac[f.id] = 0);
+  const coolFac = {}; GAME_CONFIG.coolFacilities.forEach(f => coolFac[f.id] = 0);
+  const stocks = {};
+  GAME_CONFIG.stocks.forEach(st => {
+    stocks[st.id] = { price: st.basePrice, prev: st.basePrice, units: 0, avgCost: 0, lev: 1 };
+  });
+
   return {
     score: 0, heat: 0, overheated: false,
     purchased: [], facilities: fac, coolingFacilities: coolFac,
     prestigeLevel: 0, heavenlySeeds: 0, heavenlyUpgrades: [], prestigeCount: 0,
-    dragon: { level: 0, auras: [], pets: 0 },
+    season: 'none', // 'none' | 'spring' | 'summer' | 'autumn' | 'winter'
+    dragon: { level: 0, auras: [], pets: 0, bondLv: 1, bondXp: 0 },
+    farm: {
+      plots: Array.from({ length: GAME_CONFIG.farm.gridSize }, () => null),
+      unlocked: ['c_suika', 'c_mint']
+    },
+    stocks,
     achievements: [],
     goldenMelon: null,
     activeBuffs: [],
@@ -857,26 +873,38 @@ function createInitialState() {
       totalScore: 0, allTimeScore: 0, totalClicks: 0, totalSplashes: 0,
       goldenClicks: 0, missedGolden: 0, totalSold: 0, overheats: 0,
       clutchCools: 0, rapidClickBest: 0, coopConnected: 0, debugUsed: 0,
-      smashPerfects: 0, smashCombo: 0, maxSmashCombo: 0, bestRiverScore: 0,
-      recipesFound: []
+      stockTrades: 0, stockProfit: 0, maxLevUsed: 1, seasonsVisited: []
     }
   };
 }
-let state = createInitialState();
 
+function normalizeLoadedState(parsed) {
+  const init = createInitialState();
+  const s = Object.assign(init, parsed || {});
+  s.facilities = Object.assign(init.facilities, (parsed && parsed.facilities) || {});
+  s.coolingFacilities = Object.assign(init.coolingFacilities, (parsed && parsed.coolingFacilities) || {});
+  s.dragon = Object.assign(init.dragon, (parsed && parsed.dragon) || {});
+  s.stats = Object.assign(init.stats, (parsed && parsed.stats) || {});
+  if (parsed && parsed.farm) {
+    s.farm.plots = Array.isArray(parsed.farm.plots) && parsed.farm.plots.length === GAME_CONFIG.farm.gridSize
+      ? parsed.farm.plots : init.farm.plots;
+    s.farm.unlocked = Array.isArray(parsed.farm.unlocked) ? parsed.farm.unlocked : ['c_suika', 'c_mint'];
+  }
+  GAME_CONFIG.stocks.forEach(st => {
+    s.stocks[st.id] = Object.assign(init.stocks[st.id], (parsed && parsed.stocks && parsed.stocks[st.id]) || {});
+  });
+  s.achievements = Array.isArray(parsed && parsed.achievements) ? parsed.achievements : [];
+  s.purchased = Array.isArray(parsed && parsed.purchased) ? parsed.purchased : [];
+  s.heavenlyUpgrades = Array.isArray(parsed && parsed.heavenlyUpgrades) ? parsed.heavenlyUpgrades : [];
+  s.activeBuffs = Array.isArray(parsed && parsed.activeBuffs) ? parsed.activeBuffs : [];
+  s.goldenMelon = null;
+  return s;
+}
+
+let state = createInitialState();
 try {
   const saved = localStorage.getItem(SAVE_KEY);
-  if (saved) {
-    const parsed = JSON.parse(saved);
-    const init = createInitialState();
-    state = Object.assign(init, parsed);
-    state.facilities = Object.assign(init.facilities, parsed.facilities || {});
-    state.coolingFacilities = Object.assign(init.coolingFacilities, parsed.coolingFacilities || {});
-    state.dragon = Object.assign(init.dragon, parsed.dragon || {});
-    state.stats = Object.assign(init.stats, parsed.stats || {});
-    state.activeBuffs = Array.isArray(parsed.activeBuffs) ? parsed.activeBuffs : [];
-    state.goldenMelon = null;
-  }
+  if (saved) state = normalizeLoadedState(JSON.parse(saved));
 } catch (e) {}
 
 let myCursor = { x: 0.5, y: 0.5, holdingWater: false };
@@ -887,13 +915,27 @@ let particles = [];
 let waveTime = 0;
 let nextGoldenTimer = randRange(GAME_CONFIG.golden.minSpawnSec, GAME_CONFIG.golden.maxSpawnSec);
 let lastAchRenderKey = '';
+let lastPetTime = 0;
 
 function randRange(min, max) { return min + Math.random() * (max - min); }
 function hasDragonAura(id) { return (state.dragon.auras || []).includes(id); }
 function getSellRefundRate() { return state.heavenlyUpgrades.includes('h_sell_fair') ? 0.80 : GAME_CONFIG.balance.sellRefundRate; }
-function getJuiceBonusSec() { return state.heavenlyUpgrades.includes('h_juice_master') ? 8 : 0; }
 
-// --- 計算ロジック ---
+// --- 農園パッシブ集計 ---
+function getFarmBonuses() {
+  let prod = 0, cool = 0;
+  state.farm.plots.forEach(p => {
+    if (!p) return;
+    const crop = GAME_CONFIG.farm.crops.find(c => c.id === p.cropId);
+    if (!crop) return;
+    const ageMult = p.progress >= 1 ? 1.5 : 1.0;
+    prod += crop.prodBonus * ageMult;
+    cool += crop.coolBonus * ageMult;
+  });
+  return { prod: Math.max(-0.5, prod), cool: Math.max(-0.5, cool) };
+}
+
+// --- 転生＆季節計算 ---
 function calcTotalPrestigeFromScore(allTimeScore) {
   if (allTimeScore < GAME_CONFIG.prestige.baseRequirement) return 0;
   return Math.floor(Math.pow(allTimeScore / GAME_CONFIG.prestige.baseRequirement, GAME_CONFIG.prestige.exponent));
@@ -909,8 +951,9 @@ function getPrestigeMultiplier() {
   if (hasDragonAura('d_prestige')) perLv *= 1.5;
   return 1 + state.prestigeLevel * perLv;
 }
+function getDragonBondMult() { return 1 + (state.dragon.bondLv - 1) * 0.15; }
 function getDragonProdMult() {
-  let m = 1;
+  let m = getDragonBondMult();
   if (hasDragonAura('d_prod')) m *= 1.6;
   if (hasDragonAura('d_prestige')) m *= 2.2;
   if (state.heavenlyUpgrades.includes('h_celestial_10x')) m *= 3;
@@ -928,7 +971,10 @@ function getBuffClickMult() {
 }
 function isHeatFrozen() { return state.activeBuffs.some(b => b.id === 'freeze'); }
 
-function getSingleFacilityCost(item, count) { return Math.floor(item.baseCost * Math.pow(item.costScale, count)); }
+function getSingleFacilityCost(item, count) {
+  const winterDisc = state.season === 'winter' ? 0.9 : 1.0;
+  return Math.floor(item.baseCost * Math.pow(item.costScale, count) * winterDisc);
+}
 function calcBulkBuy(item, cur, qty, score) {
   if (qty === 'max') {
     let n = 0, total = 0;
@@ -954,18 +1000,21 @@ function calcBulkSell(item, cur, qty) {
 
 function getClickPower() {
   let add = GAME_CONFIG.balance.baseClickPower + (state.heavenlyUpgrades.includes('h_starter_click') ? 10 : 0);
-  let mult = hasDragonAura('d_click') ? 2.5 : 1;
+  let mult = (hasDragonAura('d_click') ? 2.5 : 1) * (state.season === 'summer' ? 3 : 1);
   GAME_CONFIG.upgrades.forEach(u => {
     if (!state.purchased.includes(u.id)) return;
     if (u.effectType === 'clickAdd') add += u.value;
     if (u.effectType === 'clickMult') mult *= u.value;
   });
-  return add * mult * getPrestigeMultiplier() * getDragonProdMult() * getBuffProdMult() * getBuffClickMult();
+  const farmMult = 1 + getFarmBonuses().prod;
+  return add * mult * getPrestigeMultiplier() * getDragonProdMult() * getBuffProdMult() * getBuffClickMult() * farmMult;
 }
 function getCoolPower() {
   let cool = GAME_CONFIG.balance.baseManualCool + (state.heavenlyUpgrades.includes('h_cool_spring') ? 15 : 0);
   GAME_CONFIG.upgrades.forEach(u => { if (state.purchased.includes(u.id) && u.effectType === 'coolAdd') cool += u.value; });
   if (hasDragonAura('d_cool')) cool *= 1.8;
+  if (state.season === 'winter') cool *= 1.5;
+  cool *= (1 + getFarmBonuses().cool);
   return Math.round(cool);
 }
 function getHeatGainPerClick() {
@@ -973,11 +1022,14 @@ function getHeatGainPerClick() {
   let heat = GAME_CONFIG.balance.baseHeatPerClick;
   GAME_CONFIG.upgrades.forEach(u => { if (state.purchased.includes(u.id) && u.effectType === 'heatMult') heat *= u.value; });
   if (hasDragonAura('d_cool')) heat *= 0.7;
+  if (state.season === 'summer') heat *= 1.2;
   return heat;
 }
 function getProdFacilityUnitCps(f) {
-  let mult = getPrestigeMultiplier() * getDragonProdMult() * getBuffProdMult();
+  let mult = getPrestigeMultiplier() * getDragonProdMult() * getBuffProdMult() * (1 + getFarmBonuses().prod);
   if (state.heavenlyUpgrades.includes('h_spirit_boost')) mult *= 1.5;
+  if (state.season === 'spring') mult *= 1.2;
+  if (state.season === 'autumn') mult *= 1.6;
   GAME_CONFIG.upgrades.forEach(u => {
     if (state.purchased.includes(u.id) && u.effectType === 'prodMult' && u.targetId === f.id) mult *= u.value;
   });
@@ -987,7 +1039,7 @@ function getProdCPS() {
   return GAME_CONFIG.prodFacilities.reduce((sum, f) => sum + getProdFacilityUnitCps(f) * (state.facilities[f.id] || 0), 0);
 }
 function getCoolFacilityUnitCps(f) {
-  let mult = hasDragonAura('d_cool') ? 1.8 : 1;
+  let mult = (hasDragonAura('d_cool') ? 1.8 : 1) * (state.season === 'winter' ? 2.5 : 1) * (1 + getFarmBonuses().cool);
   GAME_CONFIG.upgrades.forEach(u => {
     if (state.purchased.includes(u.id) && u.effectType === 'coolFacMult' && u.targetId === f.id) mult *= u.value;
   });
@@ -998,14 +1050,14 @@ function getCoolingCPS() {
 }
 function getMultiplier() {
   if (state.overheated) return 0;
-  const bonusAdd = (state.heavenlyUpgrades.includes('h_solar_fever') ? 1 : 0) + (hasDragonAura('d_fever') ? 1 : 0);
+  const bonusAdd = (state.heavenlyUpgrades.includes('h_solar_fever') ? 1 : 0) + (hasDragonAura('d_fever') ? 1 : 0) + (state.season === 'summer' ? 1 : 0);
   if (state.heat >= GAME_CONFIG.balance.heatBonus2.threshold) return GAME_CONFIG.balance.heatBonus2.mult + bonusAdd;
   if (state.heat >= GAME_CONFIG.balance.heatBonus1.threshold) return GAME_CONFIG.balance.heatBonus1.mult + bonusAdd;
   return 1;
 }
 
 // =========================================================================
-// タブ切り替え＆DOM初期化
+// タブ切り替え＆静的DOM初期化
 // =========================================================================
 window.switchRightTab = function(name, btn) {
   document.querySelectorAll('.side-tab-btn').forEach(b => b.classList.remove('active'));
@@ -1019,12 +1071,6 @@ window.switchBottomTab = function(name, btn) {
   btn.classList.add('active');
   document.getElementById(`tab-${name}`).classList.add('active');
 };
-window.switchMiniPane = function(name, btn) {
-  document.querySelectorAll('.mini-sub-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('.mini-pane').forEach(p => p.classList.remove('active'));
-  btn.classList.add('active');
-  document.getElementById(`mini-${name}`).classList.add('active');
-};
 window.setTradeMode = function(mode) {
   tradeMode = mode;
   document.getElementById('mode-buy').className = 'mode-btn' + (mode === 'buy' ? ' active-buy' : '');
@@ -1033,12 +1079,19 @@ window.setTradeMode = function(mode) {
 };
 window.setTradeQty = function(qty, btn) {
   tradeQty = qty;
-  document.querySelectorAll('.qty-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#bulk-qty-group .qty-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateUI();
+};
+window.setLeverage = function(lev, btn) {
+  selectedLeverage = lev;
+  document.querySelectorAll('#tab-stock .qty-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   updateUI();
 };
 
 function initStaticDOM() {
+  // 左アップグレード
   const upList = document.getElementById('upgrade-list');
   GAME_CONFIG.upgrades.forEach(u => {
     const div = document.createElement('div');
@@ -1049,6 +1102,7 @@ function initStaticDOM() {
     upList.appendChild(div);
   });
 
+  // 右生産＆冷却施設
   const prodList = document.getElementById('prod-facility-list');
   GAME_CONFIG.prodFacilities.forEach(f => {
     const div = document.createElement('div'); div.className = 'shop-item';
@@ -1069,15 +1123,50 @@ function initStaticDOM() {
     coolList.appendChild(div);
   });
 
-  const hList = document.getElementById('heavenly-list');
-  GAME_CONFIG.prestige.heavenlyUpgrades.forEach(h => {
-    const div = document.createElement('div'); div.className = 'heavenly-card'; div.id = `dom-heav-${h.id}`;
-    div.innerHTML = `<div class="shop-info"><div class="shop-name">${h.name}</div><div class="shop-desc">${h.desc}</div></div>
-      <button type="button" class="btn btn-gold" id="btn-heav-${h.id}">🌱 ${h.seedCost}</button>`;
-    div.querySelector('button').addEventListener('click', () => requestBuy('heavenly', h.id));
-    hList.appendChild(div);
+  // 🌱 農園4x4マス
+  const farmGrid = document.getElementById('farm-grid');
+  for (let i = 0; i < GAME_CONFIG.farm.gridSize; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'farm-cell'; cell.id = `farm-cell-${i}`;
+    cell.innerHTML = `<span id="farm-em-${i}"></span><div class="farm-cell-prog"><div id="farm-bar-${i}" style="width:0%"></div></div>`;
+    cell.addEventListener('click', () => requestFarmAction('clickCell', i));
+    farmGrid.appendChild(cell);
+  }
+
+  // 🌱 種パレット
+  const palette = document.getElementById('seed-palette');
+  GAME_CONFIG.farm.crops.forEach(c => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'seed-btn'; btn.id = `seed-btn-${c.id}`;
+    btn.title = c.desc;
+    btn.addEventListener('click', () => {
+      if (!state.farm.unlocked.includes(c.id)) return;
+      selectedSeedId = c.id;
+      document.getElementById('farm-hint').textContent = `【${c.name}】${c.desc}（成長 ${c.growSec}秒）`;
+      updateUI();
+    });
+    palette.appendChild(btn);
   });
 
+  // 📈 先物市場銘柄カード
+  const stGrid = document.getElementById('stock-grid');
+  GAME_CONFIG.stocks.forEach(st => {
+    const card = document.createElement('div');
+    card.className = 'stock-card';
+    card.innerHTML = `
+      <div style="min-width:0; flex:1;">
+        <div style="font-weight:bold; font-size:12px;">${st.sym} <small style="color:#64748b;">${st.name}</small></div>
+        <div style="font-size:11px;">単価: <span id="stk-px-${st.id}">0</span> <span id="stk-chg-${st.id}"></span></div>
+        <div style="font-size:10.5px; color:#475569;">保有: <b id="stk-pos-${st.id}">なし</b></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:3px;">
+        <button type="button" class="btn btn-blue" style="padding:4px 7px; font-size:10.5px;" id="stk-buy-${st.id}" onclick="requestStockAction('buy','${st.id}')">買い</button>
+        <button type="button" class="btn btn-red" style="padding:4px 7px; font-size:10.5px;" id="stk-sell-${st.id}" onclick="requestStockAction('sell','${st.id}')">決済</button>
+      </div>`;
+    stGrid.appendChild(card);
+  });
+
+  // 🐉 ドラゴンオーラ
   const aList = document.getElementById('dragon-aura-list');
   GAME_CONFIG.dragon.auras.forEach(a => {
     const btn = document.createElement('button');
@@ -1085,6 +1174,31 @@ function initStaticDOM() {
     btn.innerHTML = `<div>${a.name} <small style="color:#64748b;">(Lv.${a.reqLv})</small></div><div style="font-size:10.5px; color:#475569;">${a.desc}</div>`;
     btn.addEventListener('click', () => requestToggleAura(a.id));
     aList.appendChild(btn);
+  });
+
+  // ✨ 季節選択カード
+  const sGrid = document.getElementById('season-grid');
+  GAME_CONFIG.seasons.forEach(sn => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'season-card' + (sn.id === nextSeasonChoice ? ' selected' : '');
+    btn.id = `season-btn-${sn.id}`;
+    btn.innerHTML = `<div>${sn.name}</div><div style="font-size:10px; color:#64748b; margin-top:2px;">${sn.desc}</div>`;
+    btn.addEventListener('click', () => {
+      nextSeasonChoice = sn.id;
+      document.querySelectorAll('.season-card').forEach(c => c.classList.remove('selected'));
+      btn.classList.add('selected');
+    });
+    sGrid.appendChild(btn);
+  });
+
+  // ✨ 天界アップグレード
+  const hList = document.getElementById('heavenly-list');
+  GAME_CONFIG.prestige.heavenlyUpgrades.forEach(h => {
+    const div = document.createElement('div'); div.className = 'heavenly-card'; div.id = `dom-heav-${h.id}`;
+    div.innerHTML = `<div class="shop-info"><div class="shop-name">${h.name}</div><div class="shop-desc">${h.desc}</div></div>
+      <button type="button" class="btn btn-gold" id="btn-heav-${h.id}">🌱 ${h.seedCost}</button>`;
+    div.querySelector('button').addEventListener('click', () => requestBuy('heavenly', h.id));
+    hList.appendChild(div);
   });
 }
 
@@ -1100,6 +1214,11 @@ function canEvolveDragon() {
   return false;
 }
 
+function getStockUnitSize() {
+  const base = Math.max(10, getProdCPS() * 2 + getClickPower() * 5);
+  return state.heavenlyUpgrades.includes('h_stock_insider') ? base * 5 : base;
+}
+
 function updateUI() {
   const canAct = isHost || (conn && conn.open);
   const hasBulk = state.heavenlyUpgrades.includes('h_bulk_buy');
@@ -1109,6 +1228,7 @@ function updateUI() {
   document.getElementById('bulk-qty-group').style.display = hasBulk ? 'flex' : 'none';
   if (!hasBulk && tradeQty !== 1) tradeQty = 1;
 
+  // HUD
   document.getElementById('score').textContent = formatNumber(state.score);
   document.getElementById('mult').textContent = state.overheated ? '(過熱停止!)' : `(x${getMultiplier()})`;
   document.getElementById('click-power').textContent = formatNumber(getClickPower());
@@ -1116,10 +1236,14 @@ function updateUI() {
   document.getElementById('cool-cps').textContent = formatNumber(getCoolingCPS(), 1);
   document.getElementById('heat-bar').style.width = `${state.heat}%`;
   document.getElementById('heat-text').textContent = isHeatFrozen() ? '❄️0%' : `${Math.floor(state.heat)}%`;
-  document.getElementById('buff-bar').innerHTML = state.activeBuffs.map(b =>
+
+  const seasonObj = GAME_CONFIG.seasons.find(s => s.id === state.season);
+  const seasonPill = seasonObj ? `<span class="buff-pill buff-season">${seasonObj.name.split('・')[0]}</span>` : '';
+  document.getElementById('buff-bar').innerHTML = seasonPill + state.activeBuffs.map(b =>
     `<span class="buff-pill ${b.type === 'good' ? 'buff-good' : 'buff-bad'}">${b.label} (${Math.ceil(b.remaining)}s)</span>`
   ).join('');
 
+  // 左：アップグレード
   let visibleUpCount = 0, affordableUpCount = 0;
   GAME_CONFIG.upgrades.forEach(u => {
     const row = document.getElementById(`dom-up-${u.id}`);
@@ -1137,6 +1261,7 @@ function updateUI() {
   buyAllBtn.style.display = hasBuyAllUp ? 'inline-block' : 'none';
   buyAllBtn.disabled = !canAct || affordableUpCount === 0;
 
+  // 右：施設
   GAME_CONFIG.prodFacilities.forEach(f => {
     const cnt = state.facilities[f.id] || 0;
     document.getElementById(`cnt-prod-${f.id}`).textContent = `x${cnt}`;
@@ -1170,13 +1295,77 @@ function updateUI() {
     }
   });
 
+  // 🌱 交配農園UI
+  const fb = getFarmBonuses();
+  document.getElementById('farm-prod-bonus').textContent = `${fb.prod >= 0 ? '+' : ''}${Math.round(fb.prod * 100)}%`;
+  document.getElementById('farm-cool-bonus').textContent = `${fb.cool >= 0 ? '+' : ''}${Math.round(fb.cool * 100)}%`;
+  document.getElementById('farm-unlocked-cnt').textContent = state.farm.unlocked.length;
+
+  for (let i = 0; i < GAME_CONFIG.farm.gridSize; i++) {
+    const cell = document.getElementById(`farm-cell-${i}`);
+    const p = state.farm.plots[i];
+    cell.className = 'farm-cell' + (p ? (p.water > 0 ? ' wet' : '') + (p.progress >= 1 ? ' mature' : '') : '');
+    if (p) {
+      const crop = GAME_CONFIG.farm.crops.find(c => c.id === p.cropId);
+      document.getElementById(`farm-em-${i}`).textContent = crop ? (p.progress < 0.35 ? '🌱' : crop.emoji) : '🌱';
+      document.getElementById(`farm-bar-${i}`).style.width = `${Math.min(100, Math.floor(p.progress * 100))}%`;
+    } else {
+      document.getElementById(`farm-em-${i}`).textContent = '';
+      document.getElementById(`farm-bar-${i}`).style.width = '0%';
+    }
+  }
+
+  GAME_CONFIG.farm.crops.forEach(c => {
+    const btn = document.getElementById(`seed-btn-${c.id}`);
+    const unlocked = state.farm.unlocked.includes(c.id);
+    const seedCost = Math.max(5, Math.floor(getProdCPS() * c.costCpsSec + c.costCpsSec * 5));
+    btn.className = 'seed-btn' + (unlocked ? (selectedSeedId === c.id ? ' selected' : '') : ' locked');
+    btn.textContent = unlocked ? `${c.emoji}${c.name} (${formatNumber(seedCost)})` : `🔒 未発見`;
+  });
+
+  // 📈 先物市場UI
+  let totalUnrealized = 0;
+  const unitSize = getStockUnitSize();
+  GAME_CONFIG.stocks.forEach(st => {
+    const sData = state.stocks[st.id];
+    const diff = sData.price - sData.prev;
+    const pct = sData.prev > 0 ? (diff / sData.prev) * 100 : 0;
+    document.getElementById(`stk-px-${st.id}`).textContent = formatNumber(sData.price, 1);
+    const chgEl = document.getElementById(`stk-chg-${st.id}`);
+    chgEl.textContent = `(${diff >= 0 ? '+' : ''}${pct.toFixed(1)}%)`;
+    chgEl.className = diff >= 0 ? 'stock-price-up' : 'stock-price-down';
+
+    const posEl = document.getElementById(`stk-pos-${st.id}`);
+    const sellBtn = document.getElementById(`stk-sell-${st.id}`);
+    const buyBtn = document.getElementById(`stk-buy-${st.id}`);
+
+    if (sData.units > 0) {
+      const pnl = (sData.price - sData.avgCost) * sData.units * sData.lev;
+      totalUnrealized += pnl;
+      posEl.innerHTML = `${sData.lev}倍保有中 <span class="${pnl>=0?'stock-price-up':'stock-price-down'}">${pnl>=0?'+':''}${formatNumber(pnl)}</span>`;
+      sellBtn.disabled = !canAct;
+      buyBtn.disabled = true;
+    } else {
+      const marginCost = Math.floor(sData.price * unitSize);
+      posEl.textContent = `必要証拠金: ${formatNumber(marginCost)}`;
+      sellBtn.disabled = true;
+      buyBtn.disabled = !canAct || state.score < marginCost;
+    }
+  });
+  document.getElementById('stock-total-pnl').textContent = `${totalUnrealized >= 0 ? '+' : ''}${formatNumber(totalUnrealized)}`;
+  document.getElementById('stock-realized').textContent = formatNumber(state.stats.stockProfit);
+
+  // 🐉 スイカ龍UI
   const dStage = GAME_CONFIG.dragon.stages[state.dragon.level];
   document.getElementById('dragon-img').src = makeBadgeSVG(dStage.bg1, dStage.bg2, dStage.emoji);
   document.getElementById('dragon-stage-name').textContent = dStage.name;
   document.getElementById('dragon-lv').textContent = state.dragon.level;
-  document.getElementById('dragon-pets').textContent = state.dragon.pets;
+  document.getElementById('dragon-bond-lv').textContent = state.dragon.bondLv;
+  document.getElementById('dragon-bond-xp').textContent = state.dragon.bondXp;
+  document.getElementById('dragon-bond-next').textContent = state.dragon.bondLv * 20;
+  document.getElementById('dragon-bond-bonus').textContent = `+${(state.dragon.bondLv - 1) * 15}%`;
   const evBtn = document.getElementById('dragon-evolve-btn');
-  evBtn.textContent = dStage.costType === 'max' ? '✨ 最終進化完了' : '⬆️ 進化させる';
+  evBtn.textContent = dStage.costType === 'max' ? '✨ 最終形態' : '⬆️ 進化';
   evBtn.disabled = !canAct || !canEvolveDragon();
   document.getElementById('dragon-cost-text').textContent = dStage.label;
 
@@ -1184,12 +1373,13 @@ function updateUI() {
   document.getElementById('dragon-aura-slots').textContent = `${state.dragon.auras.length} / ${maxSlots}`;
   GAME_CONFIG.dragon.auras.forEach(a => {
     const b = document.getElementById(`btn-aura-${a.id}`);
-    const equipped = state.dragon.auras.includes(a.id);
-    b.classList.toggle('equipped', equipped);
+    b.classList.toggle('equipped', state.dragon.auras.includes(a.id));
     b.disabled = !canAct || state.dragon.level < a.reqLv;
   });
 
+  // ✨ 季節転生UI
   const pendingSeeds = getPendingSeeds();
+  document.getElementById('cur-season-label').textContent = seasonObj ? seasonObj.name : '🌱 始まりの季節（ボーナスなし）';
   document.getElementById('tab-seed-badge').textContent = pendingSeeds > 0 ? `(+${formatNumber(pendingSeeds)})` : '';
   document.getElementById('p-level').textContent = `Lv.${formatNumber(state.prestigeLevel)}`;
   document.getElementById('p-bonus').textContent = `+${formatNumber(Math.round((getPrestigeMultiplier() - 1) * 100))}%`;
@@ -1207,13 +1397,14 @@ function updateUI() {
     btn.disabled = owned || !canAct || state.heavenlySeeds < h.seedCost;
   });
 
+  // 統計・実績・購入済
   const extraNatCool = state.heavenlyUpgrades.includes('h_cool_spring') ? 2.0 : 0;
   const netHeat = isHeatFrozen() ? 0 : (getProdCPS() * GAME_CONFIG.balance.heatPerProdCpsRatio) - (GAME_CONFIG.balance.naturalCoolPerSec + extraNatCool + getCoolingCPS());
   document.getElementById('stats-grid').innerHTML = `
     <div class="stat-card">全期間累計生産<br><b>🍉 ${formatNumber(state.stats.allTimeScore)}</b></div>
-    <div class="stat-card">累計クリック / 水かけ<br><b>👆 ${state.stats.totalClicks} / 🪣 ${state.stats.totalSplashes}</b></div>
-    <div class="stat-card">黄金スイカ / 龍Lv<br><b>✨ ${state.stats.goldenClicks}回 / 🐉 Lv.${state.dragon.level}</b></div>
-    <div class="stat-card">放置時の熱収支<br><b style="color:${netHeat > 0 ? '#dc2626' : '#0284c7'};">${netHeat >= 0 ? '+' : ''}${formatNumber(netHeat, 1)}%/秒</b></div>
+    <div class="stat-card">クリック / 水かけ<br><b>👆 ${state.stats.totalClicks} / 🪣 ${state.stats.totalSplashes}</b></div>
+    <div class="stat-card">農園発見種 / 市場利益<br><b>🌱 ${state.farm.unlocked.length}/10 / 📈 ${formatNumber(state.stats.stockProfit)}</b></div>
+    <div class="stat-card">現在の熱バランス<br><b style="color:${netHeat > 0 ? '#dc2626' : '#0284c7'};">${netHeat >= 0 ? '+' : ''}${formatNumber(netHeat, 1)}%/秒</b></div>
   `;
 
   const achKey = state.achievements.join(',');
@@ -1243,14 +1434,211 @@ function updateUI() {
   document.getElementById('bought-grid').innerHTML = boughtItems.length
     ? boughtItems.map(u => `<div class="ach-badge unlocked">✅ ${u.name}（${u.desc}）</div>`).join('')
     : '<span style="color:#94a3b8;">まだ購入したアップグレードはありません</span>';
-
-  document.getElementById('smash-combo').textContent = state.stats.smashCombo;
-  document.getElementById('juice-recipe-count').textContent = (state.stats.recipesFound || []).length;
 }
 
 // =========================================================================
-// 🐉 スイカ龍・🎮 ミニゲーム・実績・セーブ・転生・売買・黄金スイカ
+// 🌱 交配農園ロジック
 // =========================================================================
+window.requestFarmAction = function(action, idx = -1) {
+  ensureAudio();
+  if (isHost) handleFarmAction(action, idx, selectedSeedId);
+  else if (conn && conn.open) conn.send({ type: 'farm', action, idx, seedId: selectedSeedId });
+};
+
+function harvestSinglePlot(i) {
+  const p = state.farm.plots[i];
+  if (!p || p.progress < 1) return false;
+  const crop = GAME_CONFIG.farm.crops.find(c => c.id === p.cropId);
+  state.farm.plots[i] = null;
+  if (!crop) return false;
+
+  const reward = Math.max(15, Math.floor(getProdCPS() * crop.rewardCpsSec + getClickPower() * 10));
+  state.score += reward; state.stats.totalScore += reward; state.stats.allTimeScore += reward;
+
+  if (crop.id === 'c_eternal') {
+    state.heavenlySeeds += 1; state.prestigeLevel += 1;
+    broadcastFX(0.5, 0.35, `🌳 世界樹収穫！🌱黄金の種 +1 獲得！`, '#d97706', false, true);
+  } else if (crop.id === 'c_gold' && Math.random() < 0.35) {
+    state.heavenlySeeds += 1; state.prestigeLevel += 1;
+    broadcastFX(0.5, 0.35, `✨ 黄金スイカ苗から 🌱黄金の種 +1！`, '#d97706', false, true);
+  } else if (crop.id === 'c_dragon') {
+    addDragonBondXp(5);
+    broadcastFX(0.5, 0.35, `🐉 龍鱗フルーツ収穫！絆XP+5 & +${formatNumber(reward)}`, '#7c3aed', false, true);
+  } else {
+    broadcastFX(0.5, 0.35, `🧺 ${crop.name}収穫！🍉 +${formatNumber(reward)}`, '#16a34a', false, false);
+  }
+  return true;
+}
+
+function handleFarmAction(action, idx, seedId) {
+  if (action === 'waterAll') {
+    let watered = 0;
+    state.farm.plots.forEach(p => { if (p) { p.water = 15; watered++; } });
+    if (watered > 0) { playTone(520, 0, 0.12, 'sine', 0.12); broadcastFX(0.5, 0.4, `💧 農園全体に水やり完了！`, '#0284c7', false, true); }
+  } else if (action === 'harvestAll') {
+    let cnt = 0;
+    for (let i = 0; i < GAME_CONFIG.farm.gridSize; i++) if (harvestSinglePlot(i)) cnt++;
+    if (cnt > 0) playGoldenSound(true);
+  } else if (action === 'clickCell') {
+    const p = state.farm.plots[idx];
+    if (!p) {
+      // 種まき
+      const crop = GAME_CONFIG.farm.crops.find(c => c.id === seedId);
+      if (!crop || !state.farm.unlocked.includes(crop.id)) return;
+      const cost = Math.max(5, Math.floor(getProdCPS() * crop.costCpsSec + crop.costCpsSec * 5));
+      if (state.score < cost) return;
+      state.score -= cost;
+      state.farm.plots[idx] = { cropId: crop.id, progress: 0, water: 10 };
+      playTone(440, 0, 0.1, 'triangle', 0.12);
+    } else if (p.progress >= 1) {
+      harvestSinglePlot(idx);
+      playGoldenSound(true);
+    } else {
+      // 個別水やり
+      p.water = 15;
+      playTone(580, 0, 0.1, 'sine', 0.11);
+    }
+  }
+  checkAchievements();
+  syncState();
+}
+
+function stepFarmMutationAndGrowth(dt) {
+  const springMult = state.season === 'spring' ? 2.0 : 1.0;
+  const autoWater = state.heavenlyUpgrades.includes('h_farm_auto');
+
+  // 1. 成長処理
+  state.farm.plots.forEach(p => {
+    if (!p) return;
+    if (autoWater) p.water = 15;
+    if (p.water > 0) p.water = Math.max(0, p.water - dt);
+    const crop = GAME_CONFIG.farm.crops.find(c => c.id === p.cropId);
+    if (!crop) return;
+    const speed = (p.water > 0 ? 2.0 : 1.0) * springMult;
+    p.progress = Math.min(1.0, p.progress + (dt * speed) / crop.growSec);
+  });
+
+  // 2. 空きマスでの交配（突然変異）判定
+  const mutChance = (0.04 + (state.season === 'spring' ? 0.03 : 0) + (autoWater ? 0.02 : 0)) * dt;
+  if (Math.random() > mutChance) return;
+
+  const emptyIndices = [];
+  state.farm.plots.forEach((p, i) => { if (!p) emptyIndices.push(i); });
+  if (emptyIndices.length === 0) return;
+
+  const targetIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+  const r = Math.floor(targetIdx / 4), c = targetIdx % 4;
+  const neighbors = [];
+  [[-1,0],[1,0],[0,-1],[0,1]].forEach(([dr, dc]) => {
+    const nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < 4 && nc >= 0 && nc < 4) {
+      const np = state.farm.plots[nr * 4 + nc];
+      if (np && np.progress >= 0.4) neighbors.push(np.cropId);
+    }
+  });
+  if (neighbors.length < 2) return;
+
+  // 候補品種を探す
+  for (const crop of GAME_CONFIG.farm.crops) {
+    if (!crop.parents) continue;
+    const [p1, p2] = crop.parents;
+    const hasPair = p1 === p2
+      ? neighbors.filter(id => id === p1).length >= 2
+      : neighbors.includes(p1) && neighbors.includes(p2);
+    if (hasPair && Math.random() < crop.prob) {
+      state.farm.plots[targetIdx] = { cropId: crop.id, progress: 0, water: 10 };
+      if (!state.farm.unlocked.includes(crop.id)) {
+        state.farm.unlocked.push(crop.id);
+        playGoldenSound(true);
+        broadcastFX(0.5, 0.32, `🌱 新種突然変異！「${crop.name}」誕生！`, '#16a34a', false, true);
+      }
+      break;
+    }
+  }
+}
+
+// =========================================================================
+// 📈 スイカ先物市場ロジック
+// =========================================================================
+window.requestStockAction = function(action, stockId = '') {
+  ensureAudio();
+  if (isHost) handleStockAction(action, stockId, selectedLeverage);
+  else if (conn && conn.open) conn.send({ type: 'stock', action, stockId, lev: selectedLeverage });
+};
+
+function closeSingleStock(stId) {
+  const sData = state.stocks[stId];
+  if (!sData || sData.units <= 0) return 0;
+  const margin = sData.avgCost * sData.units;
+  const pnl = (sData.price - sData.avgCost) * sData.units * sData.lev;
+  const autumnBonus = (pnl > 0 && state.season === 'autumn') ? pnl * 0.3 : 0;
+  const payout = Math.max(0, Math.floor(margin + pnl + autumnBonus));
+  const netProfit = Math.floor(pnl + autumnBonus);
+
+  state.score += payout;
+  if (netProfit > 0) {
+    state.stats.stockProfit += netProfit;
+    state.stats.totalScore += netProfit;
+    state.stats.allTimeScore += netProfit;
+  }
+  sData.units = 0; sData.avgCost = 0; sData.lev = 1;
+  return netProfit;
+}
+
+function handleStockAction(action, stockId, lev) {
+  if (action === 'closeAll') {
+    let totalPnl = 0, closed = 0;
+    GAME_CONFIG.stocks.forEach(st => {
+      if (state.stocks[st.id].units > 0) { totalPnl += closeSingleStock(st.id); closed++; }
+    });
+    if (closed > 0) {
+      playGoldenSound(totalPnl >= 0);
+      broadcastFX(0.5, 0.35, `📈 一括決済完了！損益 ${totalPnl >= 0 ? '+' : ''}${formatNumber(totalPnl)}`, totalPnl >= 0 ? '#16a34a' : '#dc2626', false, false);
+    }
+  } else if (action === 'buy') {
+    const sData = state.stocks[stockId];
+    if (!sData || sData.units > 0) return;
+    const units = getStockUnitSize();
+    const cost = Math.floor(sData.price * units);
+    if (state.score < cost) return;
+    state.score -= cost;
+    sData.units = units;
+    sData.avgCost = sData.price;
+    sData.lev = lev;
+    state.stats.stockTrades += 1;
+    state.stats.maxLevUsed = Math.max(state.stats.maxLevUsed, lev);
+    playTone(640, 0, 0.1, 'sine', 0.12);
+  } else if (action === 'sell') {
+    const netProfit = closeSingleStock(stockId);
+    playGoldenSound(netProfit >= 0);
+    broadcastFX(0.5, 0.35, `📈 決済完了！損益 ${netProfit >= 0 ? '+' : ''}${formatNumber(netProfit)} 🍉`, netProfit >= 0 ? '#16a34a' : '#dc2626', false, false);
+  }
+  checkAchievements();
+  syncState();
+}
+
+function stepStockMarket() {
+  GAME_CONFIG.stocks.forEach(st => {
+    const s = state.stocks[st.id];
+    s.prev = s.price;
+    const drift = (st.basePrice - s.price) * 0.015; // 基準価格への緩やかな回帰
+    const shock = (Math.random() - 0.49) * st.vol * s.price;
+    s.price = Math.max(st.basePrice * 0.15, Math.min(st.basePrice * 8, s.price + drift + shock));
+  });
+}
+
+// =========================================================================
+// 🐉 スイカ龍（進化・オーラ・絆XP）
+// =========================================================================
+function addDragonBondXp(xp) {
+  state.dragon.bondXp += xp;
+  while (state.dragon.bondXp >= state.dragon.bondLv * 20) {
+    state.dragon.bondXp -= state.dragon.bondLv * 20;
+    state.dragon.bondLv += 1;
+    broadcastFX(0.5, 0.34, `💜 スイカ龍の絆Lv.${state.dragon.bondLv}に上昇！`, '#7c3aed', false, true);
+  }
+}
+
 window.requestEvolveDragon = function() { if (isHost) handleEvolveDragon(); else if (conn && conn.open) conn.send({ type: 'evolveDragon' }); };
 window.requestToggleAura = function(id) { if (isHost) handleToggleAura(id); else if (conn && conn.open) conn.send({ type: 'toggleAura', auraId: id }); };
 window.requestPetDragon = function() {
@@ -1264,8 +1652,9 @@ function handleEvolveDragon() {
   else if (st.costType === 'fac') state.facilities[st.facId] -= st.costVal;
   else if (st.costType === 'cool') state.coolingFacilities[st.facId] -= st.costVal;
   state.dragon.level += 1;
+  addDragonBondXp(10);
   const next = GAME_CONFIG.dragon.stages[state.dragon.level];
-  broadcastFX(0.5, 0.35, `🐉 スイカ龍が「${next.name}」に進化！`, '#16a34a', false, true);
+  broadcastFX(0.5, 0.35, `🐉 スイカ龍が「${next.name}」に進化！`, '#7c3aed', false, true);
   playGoldenSound(true); checkAchievements(); syncState();
 }
 function handleToggleAura(auraId) {
@@ -1278,154 +1667,21 @@ function handleToggleAura(auraId) {
   syncState();
 }
 function handlePetDragon() {
+  const now = Date.now();
+  const isCoopSync = (conn && conn.open && (now - lastPetTime) < 1500);
+  lastPetTime = now;
   state.dragon.pets += 1;
-  const bonus = Math.max(1, Math.floor(getClickPower() * 0.5));
+  const xpGain = isCoopSync ? 3 : 1;
+  addDragonBondXp(xpGain);
+  const bonus = Math.max(1, Math.floor(getClickPower() * (isCoopSync ? 2 : 0.6)));
   state.score += bonus; state.stats.totalScore += bonus; state.stats.allTimeScore += bonus;
-  broadcastFX(0.5, 0.42, `🐉 なでられて喜んでいる！ +${formatNumber(bonus)}`, '#16a34a', false, false);
+  broadcastFX(0.5, 0.42, isCoopSync ? `💜 2人同時なで！絆XP+3 & +${formatNumber(bonus)}` : `🐉 なでた！絆XP+1 & +${formatNumber(bonus)}`, '#7c3aed', false, false);
   checkAchievements(); syncState();
 }
 
-// ミニゲーム1：スイカ割り
-let smashPos = 0, smashDir = 1, smashStamina = GAME_CONFIG.minigames.smashMaxStamina, smashRegenTimer = 0;
-window.triggerSmashHit = function() {
-  if (smashStamina <= 0) return;
-  ensureAudio(); smashStamina--;
-  const dist = Math.abs(smashPos - 50);
-  const grade = dist <= 4.5 ? 'perfect' : (dist <= 13.5 ? 'good' : 'miss');
-  const resEl = document.getElementById('smash-result');
-  if (grade === 'perfect') { playGoldenSound(true); resEl.textContent = '💥 PERFECT!! ど真ん中！'; resEl.style.color = '#16a34a'; }
-  else if (grade === 'good') { playTone(520, 0, 0.14, 'triangle', 0.14); resEl.textContent = '✨ GOOD! きれいに割れた！'; resEl.style.color = '#d97706'; }
-  else { playGoldenSound(false); resEl.textContent = '💦 MISS… 空振り（熱+10%）'; resEl.style.color = '#dc2626'; }
-  if (isHost) handleSmashResult(grade); else if (conn && conn.open) conn.send({ type: 'miniSmash', grade });
-  updateSmashUI();
-};
-function handleSmashResult(grade) {
-  const baseReward = Math.max(30, getProdCPS() * 18 + getClickPower() * 15);
-  if (grade === 'perfect') {
-    state.stats.smashPerfects += 1; state.stats.smashCombo += 1;
-    state.stats.maxSmashCombo = Math.max(state.stats.maxSmashCombo, state.stats.smashCombo);
-    const reward = Math.floor(baseReward * (1 + state.stats.smashCombo * 0.5));
-    state.score += reward; state.stats.totalScore += reward; state.stats.allTimeScore += reward;
-    broadcastFX(0.5, 0.36, `🏏 PERFECT(${state.stats.smashCombo}連)! +${formatNumber(reward)}`, '#16a34a', true, true);
-  } else if (grade === 'good') {
-    state.stats.smashCombo = 0;
-    const reward = Math.floor(baseReward * 0.45);
-    state.score += reward; state.stats.totalScore += reward; state.stats.allTimeScore += reward;
-    broadcastFX(0.5, 0.36, `🏏 GOOD! +${formatNumber(reward)}`, '#d97706', true, false);
-  } else {
-    state.stats.smashCombo = 0;
-    if (!isHeatFrozen()) state.heat = Math.min(100, state.heat + 10);
-    broadcastFX(0.5, 0.36, `🏏 スカッ… 熱+10%`, '#dc2626', false, false);
-  }
-  checkAchievements(); syncState();
-}
-function updateSmashUI() {
-  document.getElementById('smash-stamina').textContent = smashStamina;
-  document.getElementById('smash-hit-btn').disabled = smashStamina <= 0;
-  const regenSec = state.heavenlyUpgrades.includes('h_mini_stamina') ? GAME_CONFIG.minigames.smashRegenSec / 2 : GAME_CONFIG.minigames.smashRegenSec;
-  document.getElementById('smash-regen').textContent = smashStamina < GAME_CONFIG.minigames.smashMaxStamina ? `(あと${Math.ceil(regenSec - smashRegenTimer)}sで回復)` : '';
-}
-
-// ミニゲーム2：川下りキャッチ
-const riverCanvas = document.getElementById('river-canvas');
-const rCtx = riverCanvas.getContext('2d');
-let riverRunning = false, riverTime = 0, riverScore = 0, riverCooldown = 0, riverItems = [];
-window.startRiverGame = function() {
-  if (riverRunning || riverCooldown > 0) return;
-  ensureAudio(); riverRunning = true; riverTime = 15; riverScore = 0; riverItems = [];
-  document.getElementById('river-start-btn').disabled = true;
-  document.getElementById('river-score').textContent = 0;
-};
-riverCanvas.addEventListener('pointerdown', (e) => {
-  if (!riverRunning) return;
-  const rect = riverCanvas.getBoundingClientRect();
-  const mx = (e.clientX - rect.left) * (riverCanvas.width / rect.width);
-  const my = (e.clientY - rect.top) * (riverCanvas.height / rect.height);
-  for (let i = riverItems.length - 1; i >= 0; i--) {
-    const it = riverItems[i];
-    if (Math.hypot(mx - it.x, my - it.y) <= 28) {
-      riverItems.splice(i, 1);
-      riverScore = Math.max(0, riverScore + it.pts);
-      document.getElementById('river-score').textContent = riverScore;
-      if (it.kind === 'crow') playGoldenSound(false);
-      else {
-        playTone(it.kind === 'gold' ? 980 : 620, 0, 0.1, 'sine', 0.12);
-        if (it.kind === 'ice') {
-          if (isHost) { state.heat = Math.max(0, state.heat - 12); syncState(); }
-          else if (conn && conn.open) conn.send({ type: 'miniRiverCool' });
-        }
-      }
-      break;
-    }
-  }
-});
-function finishRiverGame() {
-  riverRunning = false; riverCooldown = GAME_CONFIG.minigames.riverCooldownSec;
-  if (isHost) handleRiverFinish(riverScore); else if (conn && conn.open) conn.send({ type: 'miniRiverEnd', score: riverScore });
-}
-function handleRiverFinish(pts) {
-  state.stats.bestRiverScore = Math.max(state.stats.bestRiverScore, pts);
-  const netMult = state.heavenlyUpgrades.includes('h_river_net') ? 1.5 : 1.0;
-  const reward = Math.floor(pts * Math.max(2, getProdCPS() * 0.4 + getClickPower() * 0.8) * netMult);
-  if (reward > 0) { state.score += reward; state.stats.totalScore += reward; state.stats.allTimeScore += reward; }
-  broadcastFX(0.5, 0.35, `🌊 川下り(${pts}pt)! 🍉 +${formatNumber(reward)}`, '#0284c7', false, true);
-  checkAchievements(); syncState();
-}
-
-// ミニゲーム3：特製ジュース
-let cupIngredients = [], juiceCooldown = 0;
-window.pickIngredient = function(em) { if (cupIngredients.length < 3) { cupIngredients.push(em); renderCup(); } };
-window.clearCup = function() { cupIngredients = []; renderCup(); };
-function renderCup() {
-  for (let i = 0; i < 3; i++) document.getElementById(`cup-${i}`).textContent = cupIngredients[i] || '';
-  document.getElementById('juice-mix-btn').disabled = cupIngredients.length < 3 || juiceCooldown > 0;
-}
-window.mixJuice = function() {
-  if (cupIngredients.length < 3 || juiceCooldown > 0) return;
-  ensureAudio();
-  const sorted = [...cupIngredients].sort().join('');
-  cupIngredients = []; juiceCooldown = GAME_CONFIG.minigames.juiceCooldownSec; renderCup();
-  if (isHost) handleMixJuice(sorted); else if (conn && conn.open) conn.send({ type: 'miniJuice', combo: sorted });
-};
-function handleMixJuice(combo) {
-  const count = em => [...combo].filter(c => c === em).length;
-  const extraSec = getJuiceBonusSec();
-  let id = 'blend', name = 'ミックススイカ汁', msg = `15秒間 生産量 x1.8！`, isGood = true;
-  if (count('🌶️') === 3) {
-    id = 'magma'; name = '禁断のマグマ汁'; msg = `激辛!! 熱+80%＆${15+extraSec}秒間 クリックx8！`; isGood = false;
-    state.heat = Math.min(100, state.heat + 80); addOrRefreshBuff('juiceClick', '🌶️激辛打x8', 'good', 15 + extraSec, 8, 'click');
-  } else if (count('🧊') === 3) {
-    id = 'glacier'; name = '絶対零度スムージー'; msg = `熱0%＆${20+extraSec}秒間 完全冷却！`;
-    state.heat = 0; state.overheated = false; addOrRefreshBuff('freeze', '❄️完全冷却', 'good', 20 + extraSec, 1, 'none');
-  } else if (count('🍉') === 3) {
-    id = 'pure100'; name = '100%濃縮スイカ原液'; msg = `${20+extraSec}秒間 生産量 x3！`;
-    addOrRefreshBuff('juiceProd', '🍉原液x3', 'good', 20 + extraSec, 3, 'prod');
-  } else if (count('🍯') >= 2) {
-    id = 'honey'; name = '黄金はちみつネクター'; msg = `大量スイカ即獲得＋${15+extraSec}秒間 生産x2！`;
-    const gain = Math.max(80, Math.floor(getProdCPS() * 25 + getClickPower() * 20));
-    state.score += gain; state.stats.totalScore += gain; state.stats.allTimeScore += gain;
-    addOrRefreshBuff('juiceProd', '🍯蜜x2', 'good', 15 + extraSec, 2, 'prod');
-  } else if (count('🌿') >= 2) {
-    id = 'mojito'; name = '爽快ミントモヒート'; msg = `熱-60%＆${20+extraSec}秒間 クリックx4！`;
-    state.heat = Math.max(0, state.heat - 60); state.overheated = false; addOrRefreshBuff('juiceClick', '🌿爽快打x4', 'good', 20 + extraSec, 4, 'click');
-  } else if (combo.includes('🍉') && combo.includes('🧊') && combo.includes('🌿')) {
-    id = 'summer'; name = '究極の夏休みソーダ'; msg = `${20+extraSec}秒間 全生産＆クリック x3.5！`;
-    addOrRefreshBuff('juiceAll', '🥤夏ソーダx3.5', 'good', 20 + extraSec, 3.5, 'all');
-  } else if (combo.includes('🌶️') && combo.includes('🍯')) {
-    id = 'energy'; name = 'エナジー・スイカ'; msg = `${15+extraSec}秒間 クリック x6（熱+25%）！`;
-    if (!isHeatFrozen()) state.heat = Math.min(100, state.heat + 25);
-    addOrRefreshBuff('juiceClick', '⚡エナジー打x6', 'good', 15 + extraSec, 6, 'click');
-  } else {
-    msg = `${15+extraSec}秒間 生産量 x1.8！`;
-    addOrRefreshBuff('juiceProd', '🥤ミックスx1.8', 'good', 15 + extraSec, 1.8, 'prod');
-  }
-  if (!state.stats.recipesFound.includes(id)) state.stats.recipesFound.push(id);
-  document.getElementById('juice-last-msg').textContent = `【${name}】${msg}`;
-  playGoldenSound(isGood);
-  broadcastFX(0.5, 0.34, `🥤 ${name}完成！`, isGood ? '#7c3aed' : '#dc2626', false, true);
-  checkAchievements(); syncState();
-}
-
+// =========================================================================
+// 実績・セーブ・ファイル書き出し/読み込み・完全初期化・季節転生
+// =========================================================================
 function checkAchievements() {
   ACHIEVEMENTS.forEach(a => {
     if (!state.achievements.includes(a.id) && a.check(state)) {
@@ -1437,33 +1693,102 @@ function checkAchievements() {
 }
 
 window.saveGame = function() {
-  if (!isHost) return alert('セーブはホスト側のみ実行できます');
   localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   spawnFX(0.5, 0.5, '💾 セーブ完了！', '#16a34a');
 };
-window.resetGame = function() {
-  if (!isHost || !confirm('転生・龍・実績を含め、全データを初期化しますか？')) return;
-  state = createInitialState(); localStorage.removeItem(SAVE_KEY); lastAchRenderKey = ''; syncState();
+
+// 📤 セーブデータをファイル書き出し (.json)
+window.exportSaveFile = function() {
+  const jsonStr = JSON.stringify(state, null, 2);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `suika_clicker_save_${dateStr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  spawnFX(0.5, 0.5, '📤 セーブファイルを書き出しました！', '#7c3aed');
 };
 
+// 📥 セーブデータをファイルから読み込み
+window.importSaveFile = function(event) {
+  const file = event.target.files && event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const loaded = normalizeLoadedState(parsed);
+      if (isHost) {
+        state = loaded;
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        lastAchRenderKey = '';
+        syncState();
+      } else if (conn && conn.open) {
+        conn.send({ type: 'importState', state: loaded });
+      }
+      spawnFX(0.5, 0.5, '📥 セーブデータを読み込みました！', '#16a34a');
+    } catch (err) {
+      alert('セーブファイルの形式が正しくありません。');
+    }
+  };
+  reader.readAsText(file);
+};
+
+// 🗑️ 全データ完全初期化（実績残留バグを完全修正）
+window.resetGame = function() {
+  if (!isHost) return alert('データ初期化はホスト側で実行してください');
+  if (!confirm('実績・転生・龍・農園・市場を含め、すべてのデータを完全に初期化しますか？')) return;
+  localStorage.removeItem(SAVE_KEY);
+  state = createInitialState();
+  overheatGraceTimer = 0;
+  lastAchRenderKey = 'FORCE_RESET';
+  document.getElementById('ach-toast-container').innerHTML = '';
+  syncState();
+  spawnFX(0.5, 0.5, '🗑️ 全データを完全初期化しました', '#dc2626');
+};
+
+// ✨ 季節転生
 window.requestAscend = function() {
   const pending = getPendingSeeds(); if (pending <= 0) return;
-  if (!confirm(`転生して「🌱 黄金の種 +${formatNumber(pending)}個」を獲得しますか？`)) return;
-  if (isHost) handleAscend(); else if (conn && conn.open) conn.send({ type: 'ascend' });
+  const sObj = GAME_CONFIG.seasons.find(s => s.id === nextSeasonChoice);
+  if (!confirm(`「${sObj.name}」へ転生し、🌱黄金の種 +${formatNumber(pending)}個を獲得しますか？`)) return;
+  if (isHost) handleAscend(nextSeasonChoice);
+  else if (conn && conn.open) conn.send({ type: 'ascend', season: nextSeasonChoice });
 };
-function handleAscend() {
+
+function handleAscend(seasonId) {
   const pending = getPendingSeeds(); if (pending <= 0) return;
   state.prestigeLevel += pending; state.heavenlySeeds += pending; state.prestigeCount += 1;
-  state.score = 0; state.heat = 0; state.overheated = false; state.purchased = []; state.activeBuffs = []; state.goldenMelon = null;
+  state.season = seasonId || 'spring';
+  if (!state.stats.seasonsVisited.includes(state.season)) state.stats.seasonsVisited.push(state.season);
+
+  state.score = 0; state.heat = 0; state.overheated = false; overheatGraceTimer = 0;
+  state.purchased = []; state.activeBuffs = []; state.goldenMelon = null;
   state.stats.totalScore = 0; state.stats.totalClicks = 0; state.stats.totalSplashes = 0;
+
   GAME_CONFIG.prodFacilities.forEach(f => state.facilities[f.id] = 0);
   GAME_CONFIG.coolFacilities.forEach(f => state.coolingFacilities[f.id] = 0);
-  if (state.heavenlyUpgrades.includes('h_keep_workers')) { state.facilities.worker = 10; state.coolingFacilities.pumper = 5; }
+  GAME_CONFIG.stocks.forEach(st => { state.stocks[st.id].units = 0; state.stocks[st.id].avgCost = 0; state.stocks[st.id].lev = 1; });
+
+  if (!state.heavenlyUpgrades.includes('h_dragon_bond')) {
+    state.dragon = { level: 0, auras: [], pets: 0, bondLv: 1, bondXp: 0 };
+  }
+  if (state.heavenlyUpgrades.includes('h_keep_workers')) {
+    state.facilities.worker = 10; state.coolingFacilities.pumper = 5;
+  }
+
   checkAchievements(); localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-  broadcastFX(0.5, 0.42, `✨ 転生完了！黄金の種 +${formatNumber(pending)}`, '#d97706', false, true);
+  const sObj = GAME_CONFIG.seasons.find(s => s.id === state.season);
+  broadcastFX(0.5, 0.42, `✨ ${sObj.name}へ転生！種 +${formatNumber(pending)}`, '#d97706', false, true);
   syncState();
 }
 
+// ショップ売買
 window.requestBuy = function(category, id) { if (isHost) handleBuy(category, id); else if (conn && conn.open) conn.send({ type: 'buy', category, id }); };
 window.requestBuyAllUpgrades = function() { if (isHost) handleBuyAllUpgrades(); else if (conn && conn.open) conn.send({ type: 'buyAllUp' }); };
 window.requestTradeFacility = function(category, id) {
@@ -1516,6 +1841,7 @@ function handleTradeFacility(category, id, mode, qty) {
   checkAchievements(); syncState();
 }
 
+// 黄金スイカ
 function spawnGoldenMelon() {
   state.goldenMelon = { x: 0.12 + Math.random()*0.76, y: 0.26 + Math.random()*0.62, life: GAME_CONFIG.golden.staySec, maxLife: GAME_CONFIG.golden.staySec };
   syncState();
@@ -1559,6 +1885,7 @@ function handleGoldenClick() {
   checkAchievements(); syncState();
 }
 
+// デバッグ
 window.toggleDebugMode = function(enabled) {
   debugMode = enabled;
   document.getElementById('debug-controls').style.display = enabled ? 'block' : 'none';
@@ -1576,8 +1903,8 @@ function handleDebug(action, val) {
   else if (action === 'setHeat') { state.heat = val; state.overheated = val >= 100; }
   else if (action === 'addSeeds') { state.heavenlySeeds += val; state.prestigeLevel += val; }
   else if (action === 'spawnGolden') { spawnGoldenMelon(); return; }
-  else if (action === 'maxDragon') state.dragon.level = 5;
-  else if (action === 'unlockAllUpgrades') GAME_CONFIG.upgrades.forEach(u => { if (!state.purchased.includes(u.id)) state.purchased.push(u.id); });
+  else if (action === 'maxDragon') { state.dragon.level = 5; addDragonBondXp(80); }
+  else if (action === 'unlockAllSeeds') { state.farm.unlocked = GAME_CONFIG.farm.crops.map(c => c.id); }
   else if (action === 'addAllFacilities') {
     GAME_CONFIG.prodFacilities.forEach(f => state.facilities[f.id] = (state.facilities[f.id] || 0) + val);
     GAME_CONFIG.coolFacilities.forEach(f => state.coolingFacilities[f.id] = (state.coolingFacilities[f.id] || 0) + val);
@@ -1586,7 +1913,7 @@ function handleDebug(action, val) {
 }
 
 // =========================================================================
-// PeerJS マルチ接続管理（招待URL・QRコード・再接続対応）
+// PeerJS マルチ接続管理
 // =========================================================================
 function setConnUI(mode, text) {
   const dot = document.getElementById('conn-dot');
@@ -1596,76 +1923,39 @@ function setConnUI(mode, text) {
 }
 
 function initPeer(roomToJoin = null) {
-  if (peer) {
-    try { peer.destroy(); } catch (e) {}
-  }
+  if (peer) { try { peer.destroy(); } catch (e) {} }
   setConnUI('connecting', 'ID発行中...');
   peer = new Peer(null, {
-    config: {
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' }
-      ]
-    }
+    config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
   });
-
   peer.on('open', (id) => {
     document.getElementById('my-id').textContent = id;
-    if (roomToJoin && roomToJoin !== id) {
-      connectToHost(roomToJoin);
-    } else {
-      setConnUI('', '待機中（ソロでも遊べます）');
-    }
+    if (roomToJoin && roomToJoin !== id) connectToHost(roomToJoin);
+    else setConnUI('', '待機中（ソロでも遊べます）');
   });
-
-  peer.on('connection', (c) => {
-    isHost = true;
-    conn = c;
-    setupConn();
-  });
-
-  peer.on('error', (err) => {
-    console.warn('Peer error:', err);
-    setConnUI('', `接続エラー (${err.type || 'network'})`);
-  });
+  peer.on('connection', (c) => { isHost = true; conn = c; setupConn(); });
+  peer.on('error', (err) => setConnUI('', `接続エラー (${err.type || 'network'})`));
 }
 
 function connectToHost(id) {
-  const cleanId = id.trim();
-  if (!cleanId || !peer) return;
-  isHost = false;
-  setConnUI('connecting', `${cleanId} へ接続中...`);
-  conn = peer.connect(cleanId, { reliable: true });
-  setupConn();
+  const cleanId = id.trim(); if (!cleanId || !peer) return;
+  isHost = false; setConnUI('connecting', `${cleanId} へ接続中...`);
+  conn = peer.connect(cleanId, { reliable: true }); setupConn();
 }
-
 window.disconnectPeer = function() {
   if (conn) { try { conn.close(); } catch (e) {} conn = null; }
-  isHost = true;
-  partnerCursor.tx = -1;
-  setConnUI('', '切断しました（ソロプレイ中）');
-  updateUI();
+  isHost = true; partnerCursor.tx = -1; setConnUI('', '切断しました（ソロプレイ中）'); updateUI();
 };
-
-window.recreatePeer = function() {
-  disconnectPeer();
-  initPeer(null);
-};
+window.recreatePeer = function() { disconnectPeer(); initPeer(null); };
 
 function setupConn() {
   if (!conn) return;
   conn.on('open', () => {
     setConnUI('online', isHost ? '接続中（ホスト：2人プレイ）' : '接続中（ゲスト：2人プレイ）');
-    if (isHost) {
-      state.stats.coopConnected = 1;
-      checkAchievements();
-      syncState();
-    } else {
-      conn.send({ type: 'requestSync' });
-    }
+    if (isHost) { state.stats.coopConnected = 1; checkAchievements(); syncState(); }
+    else conn.send({ type: 'requestSync' });
     updateUI();
   });
-
   conn.on('data', (d) => {
     if (d.type === 'requestSync' && isHost) syncState();
     else if (d.type === 'cursor') { partnerCursor.tx = d.x; partnerCursor.ty = d.y; partnerCursor.holdingWater = d.holdingWater; }
@@ -1675,14 +1965,13 @@ function setupConn() {
     else if (d.type === 'buy' && isHost) handleBuy(d.category, d.id);
     else if (d.type === 'buyAllUp' && isHost) handleBuyAllUpgrades();
     else if (d.type === 'tradeFacility' && isHost) handleTradeFacility(d.category, d.id, d.mode, d.qty);
-    else if (d.type === 'ascend' && isHost) handleAscend();
+    else if (d.type === 'ascend' && isHost) handleAscend(d.season);
     else if (d.type === 'evolveDragon' && isHost) handleEvolveDragon();
     else if (d.type === 'toggleAura' && isHost) handleToggleAura(d.auraId);
     else if (d.type === 'petDragon' && isHost) handlePetDragon();
-    else if (d.type === 'miniSmash' && isHost) handleSmashResult(d.grade);
-    else if (d.type === 'miniRiverCool' && isHost) { state.heat = Math.max(0, state.heat - 12); syncState(); }
-    else if (d.type === 'miniRiverEnd' && isHost) handleRiverFinish(d.score);
-    else if (d.type === 'miniJuice' && isHost) handleMixJuice(d.combo);
+    else if (d.type === 'farm' && isHost) handleFarmAction(d.action, d.idx, d.seedId);
+    else if (d.type === 'stock' && isHost) handleStockAction(d.action, d.stockId, d.lev);
+    else if (d.type === 'importState' && isHost) { state = normalizeLoadedState(d.state); localStorage.setItem(SAVE_KEY, JSON.stringify(state)); lastAchRenderKey = ''; syncState(); }
     else if (d.type === 'debug' && isHost) handleDebug(d.action, d.val);
     else if (d.type === 'state' && !isHost) { state = d.state; updateUI(); }
     else if (d.type === 'achUnlock') { const ach = ACHIEVEMENTS.find(a => a.id === d.id); if (ach) showAchievementToast(ach); }
@@ -1693,51 +1982,30 @@ function setupConn() {
       if (d.splash) spawnWaterSplash(d.x, d.y);
     }
   });
-
-  conn.on('close', () => {
-    setConnUI('', '相手が切断されました');
-    partnerCursor.tx = -1;
-    updateUI();
-  });
+  conn.on('close', () => { setConnUI('', '相手が切断されました'); partnerCursor.tx = -1; updateUI(); });
 }
 
 function getInviteUrl() {
   const base = `${location.origin}${location.pathname}`;
   return peer && peer.id ? `${base}?room=${encodeURIComponent(peer.id)}` : base;
 }
-
-document.getElementById('connect-btn').onclick = () => {
-  const id = document.getElementById('target-id').value;
-  if (id) connectToHost(id);
-};
-
+document.getElementById('connect-btn').onclick = () => { const id = document.getElementById('target-id').value; if (id) connectToHost(id); };
 document.getElementById('copy-url-btn').onclick = () => {
   const url = getInviteUrl();
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).catch(() => {});
-  }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).catch(() => {});
   spawnFX(0.5, 0.5, '招待URLをコピーしました！', '#0284c7');
 };
-
 document.getElementById('show-qr-btn').onclick = () => {
   const url = getInviteUrl();
-  const wrap = document.getElementById('qr-canvas-wrap');
-  wrap.innerHTML = '';
-  if (typeof QRCode !== 'undefined') {
-    new QRCode(wrap, { text: url, width: 180, height: 180 });
-  } else {
-    wrap.textContent = 'QRライブラリ読込中...';
-  }
+  const wrap = document.getElementById('qr-canvas-wrap'); wrap.innerHTML = '';
+  if (typeof QRCode !== 'undefined') new QRCode(wrap, { text: url, width: 180, height: 180 });
   document.getElementById('qr-url-preview').textContent = url;
   document.getElementById('qr-modal').style.display = 'flex';
 };
-
-window.closeQrModal = function() {
-  document.getElementById('qr-modal').style.display = 'none';
-};
+window.closeQrModal = function() { document.getElementById('qr-modal').style.display = 'none'; };
 
 // =========================================================================
-// メインアクション＆定期ループ
+// メインアクション＆定期ループ（点滅防止の安定熱計算）
 // =========================================================================
 function handleHitMelon(x, y) {
   if (state.overheated) { broadcastFX(x, y, '熱い!!水をかけて!', '#dc2626', false, false); return; }
@@ -1748,7 +2016,9 @@ function handleHitMelon(x, y) {
 
   const gain = getClickPower() * getMultiplier();
   state.score += gain; state.stats.totalScore += gain; state.stats.allTimeScore += gain; state.stats.totalClicks += 1;
-  state.heat = Math.min(100, state.heat + getHeatGainPerClick());
+  if (overheatGraceTimer <= 0) {
+    state.heat = Math.min(100, state.heat + getHeatGainPerClick());
+  }
   watermelonScale = 1.13;
   broadcastFX(x, y, `+${formatNumber(gain)}`, getMultiplier() > 1 ? '#ea580c' : '#16a34a', true, false);
   if (state.heat >= 100 && !state.overheated) {
@@ -1757,15 +2027,20 @@ function handleHitMelon(x, y) {
   }
   checkAchievements(); syncState();
 }
+
 function handleSplash(x, y) {
   if (state.heat >= 95 && !state.overheated) state.stats.clutchCools += 1;
   const cool = getCoolPower();
   state.heat = Math.max(0, state.heat - cool); state.stats.totalSplashes += 1;
-  if (state.overheated && state.heat <= GAME_CONFIG.balance.overheatRecoverHeat) state.overheated = false;
+  if (state.overheated && state.heat <= GAME_CONFIG.balance.overheatRecoverHeat) {
+    state.overheated = false;
+    overheatGraceTimer = GAME_CONFIG.balance.overheatGraceSec;
+  }
   spawnWaterSplash(x, y);
   broadcastFX(x, y, `ザバーッ! -${cool}% 💧`, '#0284c7', false, true);
   checkAchievements(); syncState();
 }
+
 function syncState() { updateUI(); if (conn && conn.open && isHost) conn.send({ type: 'state', state }); }
 function broadcastFX(x, y, text, color, hitMelon, splash) { spawnFX(x, y, text, color); if (conn && conn.open) conn.send({ type: 'fx', x, y, text, color, hitMelon, splash }); }
 function spawnFX(x, y, text, color) { effects.push({ x, y, text, color, life: 1.0 }); }
@@ -1778,31 +2053,16 @@ function spawnWaterSplash(x, y) {
 
 let tickCount = 0;
 setInterval(() => {
-  const realDt = 0.2;
-  const regenSec = state.heavenlyUpgrades.includes('h_mini_stamina') ? GAME_CONFIG.minigames.smashRegenSec / 2 : GAME_CONFIG.minigames.smashRegenSec;
-  if (smashStamina < GAME_CONFIG.minigames.smashMaxStamina) {
-    smashRegenTimer += realDt;
-    if (smashRegenTimer >= regenSec) { smashRegenTimer = 0; smashStamina++; }
-  }
-  updateSmashUI();
-
-  if (riverCooldown > 0) {
-    riverCooldown = Math.max(0, riverCooldown - realDt);
-    document.getElementById('river-cd-text').textContent = riverCooldown > 0 ? `待機中: あと${Math.ceil(riverCooldown)}s` : '';
-    document.getElementById('river-start-btn').disabled = riverRunning || riverCooldown > 0;
-  }
-  if (juiceCooldown > 0) {
-    juiceCooldown = Math.max(0, juiceCooldown - realDt);
-    document.getElementById('juice-cd').textContent = juiceCooldown > 0 ? `冷却中: ${Math.ceil(juiceCooldown)}s` : '';
-    renderCup();
-  }
-
   if (!isHost) return;
+  const realDt = 0.2;
   const dt = realDt * debugSpeedMult;
+
+  if (overheatGraceTimer > 0) overheatGraceTimer = Math.max(0, overheatGraceTimer - realDt);
 
   state.activeBuffs.forEach(b => b.remaining -= realDt);
   state.activeBuffs = state.activeBuffs.filter(b => b.remaining > 0);
 
+  // 黄金スイカ管理
   if (state.goldenMelon) {
     state.goldenMelon.life -= realDt;
     if (state.goldenMelon.life <= 0) { state.goldenMelon = null; state.stats.missedGolden += 1; }
@@ -1815,23 +2075,40 @@ setInterval(() => {
     }
   }
 
+  // 農園の成長＆突然変異
+  stepFarmMutationAndGrowth(dt);
+
+  // 先物市場の価格更新（1.4秒ごとに変動）
+  if (++tickCount % 7 === 0) stepStockMarket();
+
+  // 自動生産
   const prodCps = getProdCPS();
   if (prodCps > 0 && !state.overheated) {
     const add = prodCps * getMultiplier() * dt;
     state.score += add; state.stats.totalScore += add; state.stats.allTimeScore += add;
   }
 
-  if (isHeatFrozen()) { state.heat = 0; state.overheated = false; }
-  else {
+  // 【点滅防止】熱の平衡計算＆最大変化速度クランプ（1フレームあたり最大±4%に制限）
+  if (isHeatFrozen() || overheatGraceTimer > 0) {
+    state.heat = Math.max(0, state.heat - 8 * dt);
+    state.overheated = false;
+  } else {
     const extraNat = state.heavenlyUpgrades.includes('h_cool_spring') ? 2.0 : 0;
-    const natCool = (GAME_CONFIG.balance.naturalCoolPerSec + extraNat) * dt;
-    const facCool = getCoolingCPS() * dt;
-    const prodHeat = prodCps * GAME_CONFIG.balance.heatPerProdCpsRatio * dt;
+    const coolPowerSec = GAME_CONFIG.balance.naturalCoolPerSec + extraNat + getCoolingCPS();
+    const prodHeatSec = prodCps * GAME_CONFIG.balance.heatPerProdCpsRatio;
+
     if (state.overheated) {
-      state.heat = Math.max(0, state.heat - (GAME_CONFIG.balance.overheatAutoCoolSec * dt + facCool));
-      if (state.heat <= 0) state.overheated = false;
+      const coolRate = Math.max(GAME_CONFIG.balance.overheatAutoCoolSec, Math.min(25, coolPowerSec * 0.25));
+      state.heat = Math.max(0, state.heat - coolRate * dt);
+      if (state.heat <= 0) {
+        state.overheated = false;
+        overheatGraceTimer = GAME_CONFIG.balance.overheatGraceSec;
+      }
     } else {
-      state.heat = Math.max(0, Math.min(100, state.heat + prodHeat - (natCool + facCool)));
+      const netPerSec = prodHeatSec - coolPowerSec;
+      // 1ティックあたりの最大変化を ±4% に制限し、高速振動（点滅）を防止
+      const delta = Math.max(-4, Math.min(4, netPerSec * dt));
+      state.heat = Math.max(0, Math.min(100, state.heat + delta));
       if (state.heat >= 100) {
         state.overheated = true; state.stats.overheats += 1;
         broadcastFX(0.5, 0.35, '🔥 生産過熱!! 水をかけて!', '#dc2626', false, false);
@@ -1840,7 +2117,7 @@ setInterval(() => {
   }
 
   const saveTicks = Math.max(1, Math.round(GAME_CONFIG.balance.autoSaveIntervalSec / 0.2));
-  if (++tickCount % saveTicks === 0) localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  if (tickCount % saveTicks === 0) localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   checkAchievements(); syncState();
 }, 200);
 
@@ -1950,47 +2227,9 @@ function drawGoldenMelon(W, H) {
   ctx.restore();
 }
 
-function updateAndDrawRiver() {
-  const RW = riverCanvas.width, RH = riverCanvas.height;
-  rCtx.fillStyle = '#0ea5e9'; rCtx.fillRect(0, 0, RW, RH);
-  rCtx.strokeStyle = 'rgba(255,255,255,0.28)'; rCtx.lineWidth = 2;
-  for (let i = 0; i < 4; i++) {
-    const lx = ((waveTime * 80 + i * 160) % (RW + 80)) - 40;
-    rCtx.beginPath(); rCtx.moveTo(lx, 20 + i*22); rCtx.lineTo(lx + 45, 20 + i*22); rCtx.stroke();
-  }
-  if (!riverRunning) {
-    rCtx.fillStyle = 'rgba(255,255,255,0.85)'; rCtx.font = 'bold 15px sans-serif'; rCtx.textAlign = 'center';
-    rCtx.fillText('「川下り開始」を押して流れてくるスイカをキャッチしよう！', RW/2, RH/2 + 6);
-    return;
-  }
-  riverTime -= 1 / 60;
-  document.getElementById('river-time').textContent = Math.max(0, riverTime).toFixed(1);
-  if (riverTime <= 0) { finishRiverGame(); return; }
-
-  if (Math.random() < 0.06) {
-    const r = Math.random();
-    const item = r < 0.55 ? { kind:'melon', emoji:'🍉', pts:10, spd:2.6 }
-               : r < 0.72 ? { kind:'ice',   emoji:'🧊', pts:5,  spd:2.9 }
-               : r < 0.84 ? { kind:'gold',  emoji:'✨', pts:35, spd:4.0 }
-               :            { kind:'crow',  emoji:'🐦‍⬛', pts:-20,spd:3.2 };
-    riverItems.push({ ...item, x: -20, y: 24 + Math.random()*(RH - 48) });
-  }
-  rCtx.font = '28px sans-serif'; rCtx.textAlign = 'center'; rCtx.textBaseline = 'middle';
-  riverItems.forEach(it => { it.x += it.spd; rCtx.fillText(it.emoji, it.x, it.y); });
-  riverItems = riverItems.filter(it => it.x < RW + 30);
-}
-
 function loop() {
   waveTime += 0.03;
   const { W, H, minS, cx, cy, r } = getMelonGeometry();
-
-  const smashSpeed = 1.6 + Math.min(2.2, state.stats.smashCombo * 0.25);
-  smashPos += smashDir * smashSpeed;
-  if (smashPos >= 100) { smashPos = 100; smashDir = -1; }
-  if (smashPos <= 0) { smashPos = 0; smashDir = 1; }
-  document.getElementById('smash-marker').style.left = `${smashPos}%`;
-
-  updateAndDrawRiver();
 
   const grad = ctx.createRadialGradient(cx, cy, r*0.4, cx, cy, Math.max(W,H)*0.75);
   grad.addColorStop(0, isHeatFrozen() ? '#bae6fd' : '#38bdf8'); grad.addColorStop(1, '#0284c7');
@@ -2063,11 +2302,9 @@ function drawCursor(px, py, color, label, holdingWater) {
   ctx.strokeText(label, px, py-16); ctx.fillText(label, px, py-16);
 }
 
-// 起動処理（URLに ?room=ID があれば自動接続）
+// 起動処理
 autoJoinRoomId = new URLSearchParams(location.search).get('room');
-if (autoJoinRoomId) {
-  document.getElementById('target-id').value = autoJoinRoomId;
-}
+if (autoJoinRoomId) document.getElementById('target-id').value = autoJoinRoomId;
 initStaticDOM();
 updateUI();
 initPeer(autoJoinRoomId);
