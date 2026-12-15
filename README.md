@@ -1,1 +1,1 @@
-# suika-clicker
+# suika-land
